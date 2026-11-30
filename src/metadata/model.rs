@@ -458,6 +458,12 @@ pub struct FileAttributes {
 }
 
 #[derive(Clone, Debug)]
+pub struct WriteNotice {
+    pub message: String,
+    pub confirmation_required: bool,
+}
+
+#[derive(Clone, Debug)]
 pub struct LoadedDocument {
     pub format: FormatKind,
     pub file: FileProperties,
@@ -467,9 +473,16 @@ pub struct LoadedDocument {
     pub metadata_editable: bool,
     pub read_only_reason: Option<String>,
     pub warning: Option<String>,
+    pub write_notice: Option<WriteNotice>,
 }
 
 impl LoadedDocument {
+    pub fn requires_write_confirmation(&self) -> bool {
+        self.write_notice
+            .as_ref()
+            .is_some_and(|notice| notice.confirmation_required)
+    }
+
     #[cfg(test)]
     pub fn file_attributes(&self) -> FileAttributes {
         FileAttributes {
@@ -498,4 +511,5 @@ pub struct FormatReadResult {
     pub editable: bool,
     pub read_only_reason: Option<String>,
     pub warning: Option<String>,
+    pub write_notice: Option<WriteNotice>,
 }

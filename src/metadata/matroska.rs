@@ -1268,6 +1268,7 @@ fn write_tags(path: &Path, inspection: &Inspection, tags_bytes: &[u8]) -> Result
 pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
     match inspect(path) {
         Ok(inspection) => Ok(FormatReadResult {
+            write_notice: None,
             fields: inspection.fields,
             custom: Vec::new(),
             custom_enabled: false,
@@ -1276,6 +1277,7 @@ pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
             warning: None,
         }),
         Err(error) => Ok(FormatReadResult {
+            write_notice: None,
             fields: FieldSet::default(),
             custom: Vec::new(),
             custom_enabled: false,

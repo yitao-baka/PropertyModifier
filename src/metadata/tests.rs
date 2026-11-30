@@ -222,6 +222,7 @@ fn loads_and_saves_jpeg_exif() {
     let path = copy_fixture("sample.jpg", directory.path());
     let mut document = load_document(&path).unwrap();
     assert!(document.metadata_editable, "{:?}", document.warning);
+    assert!(document.requires_write_confirmation());
     set(&mut document.fields, FieldSlot::Title, "Image description");
     set(&mut document.fields, FieldSlot::Author, "Image author");
     set(&mut document.fields, FieldSlot::Category, "Copyright 2026");
@@ -240,6 +241,7 @@ fn loads_and_saves_jpeg_exif() {
     .unwrap();
 
     let reloaded = load_document(&path).unwrap();
+    assert!(!reloaded.requires_write_confirmation());
     assert_eq!(reloaded.fields.value(FieldSlot::Title), "Image description");
     assert_eq!(reloaded.fields.value(FieldSlot::Author), "Image author");
     assert_eq!(reloaded.fields.value(FieldSlot::Category), "Copyright 2026");
@@ -311,6 +313,14 @@ fn loads_and_saves_images_without_exif() {
         let mut document = load_document(&path).unwrap();
         assert!(document.metadata_editable, "{name}: {:?}", document.warning);
         assert!(document.warning.is_none(), "{name}: {:?}", document.warning);
+        assert!(document.requires_write_confirmation(), "{name}");
+        assert!(
+            document
+                .write_notice
+                .as_ref()
+                .is_some_and(|notice| notice.message.contains("新增 EXIF")),
+            "{name}"
+        );
 
         set(&mut document.fields, FieldSlot::Title, "Image without EXIF");
         let attributes = document.file_attributes();
@@ -326,6 +336,7 @@ fn loads_and_saves_images_without_exif() {
 
         let reloaded = load_document(&path).unwrap();
         assert!(reloaded.metadata_editable, "{name}: {:?}", reloaded.warning);
+        assert!(!reloaded.requires_write_confirmation(), "{name}");
         assert_eq!(
             reloaded.fields.value(FieldSlot::Title),
             "Image without EXIF"

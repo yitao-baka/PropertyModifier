@@ -109,6 +109,7 @@ fn detect_format(path: &Path, initial: FormatKind, magic: &[u8]) -> FormatKind {
 
 fn fallback_result(message: String) -> FormatReadResult {
     FormatReadResult {
+        write_notice: None,
         fields: FieldSet::default(),
         custom: Vec::new(),
         custom_enabled: false,
@@ -201,6 +202,7 @@ pub fn load_document(path: &Path) -> Result<LoadedDocument> {
         metadata_editable: result.editable,
         read_only_reason: result.read_only_reason,
         warning: result.warning,
+        write_notice: result.write_notice,
     })
 }
 

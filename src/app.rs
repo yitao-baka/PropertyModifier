@@ -373,6 +373,27 @@ fn show_toast(ui: &AppWindow, text: impl Into<SharedString>, error: bool) {
     ui.set_toast_visible(true);
 }
 
+fn confirm_metadata_structure_change(document: &LoadedDocument) -> bool {
+    if !document.requires_write_confirmation() {
+        return true;
+    }
+    let Some(notice) = &document.write_notice else {
+        return true;
+    };
+    rfd::MessageDialog::new()
+        .set_title("确认更改文件结构")
+        .set_description(format!(
+            "{}
+
+程序会先创建 .bak 备份，再通过临时文件和原子替换保存。是否继续？",
+            notice.message
+        ))
+        .set_level(rfd::MessageLevel::Warning)
+        .set_buttons(rfd::MessageButtons::OkCancel)
+        .show()
+        == rfd::MessageDialogResult::Ok
+}
+
 fn confirm_close(state: &Rc<RefCell<AppState>>) -> bool {
     if !state.borrow().dirty() {
         return true;
@@ -414,7 +435,13 @@ fn load_and_display(
     let document = metadata::load_document(&absolute).map_err(|error| format!("{error:#}"))?;
     let file_name = document.file.name.clone();
     let message = feedback.unwrap_or_else(|| format!("已打开 {file_name}"));
-    ui.set_active_group(if document.metadata_editable { 0 } else { 3 });
+    ui.set_active_group(
+        if document.fields.enabled_count(0..metadata::FIELD_COUNT) > 0 {
+            0
+        } else {
+            3
+        },
+    );
     install_document(
         ui,
         state,
@@ -506,6 +533,11 @@ fn save_current(
         };
         (document, fields, custom, attributes, write_metadata, target)
     };
+
+    if write_metadata && !confirm_metadata_structure_change(&document) {
+        show_toast(ui, "已取消保存，原文件未更改。", false);
+        return Ok(());
+    }
 
     ui.set_busy(true);
     ui.set_read_state_kind(2);
@@ -667,13 +699,17 @@ fn update_document_ui(
     if let Some(reason) = &document.read_only_reason {
         notices.push(reason.clone());
     }
+    if let Some(notice) = &document.write_notice {
+        notices.push(notice.message.clone());
+    }
     if let Some(warning) = &document.warning {
         notices.push(warning.clone());
     }
     ui.set_notice_text(notices.join("  ").into());
     ui.set_notice_warning(
         document.read_only_reason.is_some()
-            || (!document.metadata_editable && document.warning.is_some()),
+            || document.write_notice.is_some()
+            || document.warning.is_some(),
     );
 
     ui.set_attr_readonly(document.file.readonly);
@@ -740,8 +776,8 @@ fn set_document_fields_ui(ui: &AppWindow, fields: &FieldSet, metadata_editable: 
             let field = fields.get($slot);
             ui.$set_label(field.label.clone().into());
             ui.$set_value(field.value.clone().into());
-            ui.$set_enabled(field.enabled && metadata_editable);
-            ui.$set_readonly(field.read_only);
+            ui.$set_enabled(field.enabled);
+            ui.$set_readonly(field.read_only || !metadata_editable);
         }};
     }
 
