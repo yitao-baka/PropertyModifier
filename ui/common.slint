@@ -1,0 +1,721 @@
+import { Palette } from "theme.slint";
+
+export component AppIcon inherits Image {
+    in property <length> icon-size: 16px;
+    in property <color> tint: Palette.text-secondary;
+    width: root.icon-size;
+    height: root.icon-size;
+    colorize: root.tint;
+    source: @image-url("assets/icons/dot.svg");
+}
+
+export component AppButton inherits Rectangle {
+    in property <string> text: "";
+    in property <image> icon;
+    in property <bool> show-icon: false;
+    in property <bool> primary: false;
+    in property <bool> secondary: false;
+    in property <bool> compact: false;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: root.compact ? 30px : 34px;
+    horizontal-stretch: 0;
+    border-radius: Palette.radius-small;
+    border-width: 1px;
+    border-color: !root.enabled ? Palette.border
+        : root.primary ? Palette.primary
+        : root.secondary ? Palette.border-strong
+        : #00000000;
+    background: !root.enabled ? Palette.surface-muted
+        : root.primary ? (ta.has-hover ? Palette.primary-hover : Palette.primary)
+        : root.secondary ? (ta.has-hover ? Palette.surface-soft : Palette.surface)
+        : (ta.has-hover ? Palette.surface-muted : #00000000);
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => {
+            if (root.enabled) {
+                root.clicked();
+            }
+        }
+    }
+
+    HorizontalLayout {
+        cross-axis-alignment: center;
+        padding-left: root.compact ? 10px : 13px;
+        padding-right: root.compact ? 10px : 13px;
+        alignment: center;
+        spacing: 7px;
+        if root.show-icon : AppIcon {
+            source: root.icon;
+            icon-size: 15px;
+            tint: !root.enabled ? Palette.faint : root.primary ? Palette.on-primary : Palette.text-secondary;
+        }
+        Text {
+            text: root.text;
+            color: !root.enabled ? Palette.faint : root.primary ? Palette.on-primary : Palette.text-secondary;
+            font-size: root.compact ? 12px : 13px;
+            font-weight: Palette.font-weight-semibold;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component WindowControl inherits Rectangle {
+    in property <image> icon;
+    in property <string> accessible-text: "";
+    in property <bool> close: false;
+    callback clicked();
+
+    width: 45px;
+    height: 46px;
+    background: ta.has-hover ? (root.close ? Palette.danger : Palette.control-hover) : #00000000;
+    accessible-role: button;
+    accessible-label: root.accessible-text;
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+
+    AppIcon {
+        source: root.icon;
+        icon-size: 14px;
+        tint: ta.has-hover && root.close ? Palette.on-primary : Palette.muted;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+}
+
+export component GroupNavItem inherits Rectangle {
+    in property <string> text: "";
+    in property <int> count: 0;
+    in property <image> icon;
+    in property <bool> active: false;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: 38px;
+    border-radius: Palette.radius-small;
+    background: root.active ? Palette.primary-soft
+        : ta.has-hover && root.enabled ? Palette.surface-muted
+        : #00000000;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => {
+            if (root.enabled) {
+                root.clicked();
+            }
+        }
+    }
+
+    HorizontalLayout {
+        cross-axis-alignment: center;
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        AppIcon {
+            source: root.icon;
+            icon-size: 16px;
+            tint: !root.enabled ? Palette.faint : root.active ? Palette.primary : Palette.muted;
+        }
+        Text {
+            text: root.text;
+            color: !root.enabled ? Palette.faint : root.active ? Palette.nav-active-text : Palette.text-secondary;
+            font-size: 13px;
+            font-weight: root.active ? Palette.font-weight-semibold : Palette.font-weight-medium;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.count;
+            color: !root.enabled ? Palette.faint : root.active ? Palette.nav-active-count : Palette.faint;
+            font-size: 10px;
+            font-weight: Palette.font-weight-semibold;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+        }
+    }
+}
+
+export component StringField inherits VerticalLayout {
+    in property <string> label: "";
+    in-out property <string> value: "";
+    in property <bool> enabled: true;
+    in property <bool> read-only: false;
+    in property <bool> multiline: false;
+    in property <length> input-height: 36px;
+    in property <string> placeholder: "";
+    in property <string> hint: "";
+    callback edited(value: string);
+
+    spacing: 6px;
+    min-width: 0;
+
+    Text {
+        text: root.label;
+        color: Palette.text-secondary;
+        font-size: 12px;
+        font-weight: Palette.font-weight-semibold;
+        vertical-alignment: center;
+    }
+
+    input-box := Rectangle {
+        height: root.multiline ? max(76px, root.input-height) : root.input-height;
+        border-radius: 7px;
+        border-width: 1px;
+        border-color: input.has-focus && root.enabled ? Palette.focus-ring
+            : !root.enabled ? Palette.border
+            : Palette.border-strong;
+        background: !root.enabled ? Palette.surface-soft
+            : root.read-only ? Palette.surface-soft
+            : Palette.surface;
+        clip: true;
+
+        editor-viewport := Flickable {
+            x: 11px;
+            y: root.multiline ? 8px : 0px;
+            width: parent.width - 22px;
+            height: root.multiline ? parent.height - 16px : parent.height;
+            interactive: false;
+            mouse-drag-pan-enabled: false;
+            content-width: root.multiline ? self.width : max(self.width, input.preferred-width);
+            content-height: root.multiline ? max(self.height, input.preferred-height) : self.height;
+
+            input := TextInput {
+                x: 0px;
+                y: 0px;
+                width: root.multiline ? editor-viewport.width : max(editor-viewport.width, self.preferred-width);
+                height: root.multiline ? max(editor-viewport.height, self.preferred-height) : editor-viewport.height;
+                text <=> root.value;
+                enabled: root.enabled;
+                read-only: root.read-only;
+                single-line: !root.multiline;
+                wrap: root.multiline ? word-wrap : no-wrap;
+                vertical-alignment: root.multiline ? top : center;
+                color: root.enabled ? Palette.text : Palette.muted;
+                selection-background-color: Palette.selection;
+                selection-foreground-color: Palette.on-primary;
+                font-size: 13px;
+                edited => {
+                    root.edited(root.value);
+                }
+                cursor-position-changed(cursor-position) => {
+                    if (cursor-position.x + editor-viewport.content-x < 0px) {
+                        editor-viewport.content-x = -cursor-position.x;
+                    } else if (cursor-position.x + editor-viewport.content-x > editor-viewport.width - self.text-cursor-width) {
+                        editor-viewport.content-x = editor-viewport.width - cursor-position.x - self.text-cursor-width;
+                    }
+                    if (root.multiline) {
+                        if (cursor-position.y + editor-viewport.content-y < 0px) {
+                            editor-viewport.content-y = -cursor-position.y;
+                        } else if (cursor-position.y + editor-viewport.content-y > editor-viewport.height - 20px) {
+                            editor-viewport.content-y = editor-viewport.height - cursor-position.y - 20px;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.hint != "" : Text {
+        text: root.hint;
+        color: Palette.faint;
+        font-size: 10px;
+        vertical-alignment: center;
+    }
+}
+
+component DropdownControl inherits Rectangle {
+    in property <[string]> options: [];
+    in property <string> value: "";
+    in property <bool> enabled: true;
+    callback selected(index: int);
+
+    height: 36px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: input-touch.has-hover && root.enabled ? Palette.input-hover-border : Palette.border-strong;
+    background: root.enabled ? Palette.surface : Palette.surface-soft;
+    accessible-role: combobox;
+    accessible-label: root.value;
+    accessible-enabled: root.enabled;
+
+    Text {
+        x: 11px;
+        width: parent.width - 38px;
+        height: parent.height;
+        text: root.value == "" ? "未设置" : root.value;
+        color: root.value == "" ? Palette.faint : root.enabled ? Palette.text : Palette.muted;
+        font-size: 13px;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    AppIcon {
+        source: @image-url("assets/icons/chevron-down.svg");
+        icon-size: 14px;
+        tint: Palette.muted;
+        x: parent.width - 25px;
+        y: 11px;
+    }
+
+    input-touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => {
+            if (root.enabled) {
+                popup.show();
+            }
+        }
+    }
+
+    popup := PopupWindow {
+        x: 0px;
+        y: root.height + 4px;
+        width: root.width;
+        height: min(6, max(1, root.options.length)) * 31px + 8px;
+        close-policy: close-on-click-outside;
+
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Palette.border-strong;
+            background: Palette.surface;
+            clip: true;
+            drop-shadow-blur: 18px;
+            drop-shadow-color: Palette.shadow;
+            drop-shadow-offset-y: 7px;
+
+            VerticalLayout {
+                padding-top: 4px;
+                padding-bottom: 4px;
+                spacing: 0px;
+                for option[index] in root.options : Rectangle {
+                    height: 31px;
+                    background: option-touch.has-hover ? Palette.surface-muted
+                        : option == root.value ? Palette.primary-soft : #00000000;
+
+                    option-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            popup.close();
+                            root.selected(index);
+                        }
+                    }
+
+                    Text {
+                        x: 11px;
+                        width: parent.width - 22px;
+                        height: parent.height;
+                        text: option == "" ? "（未设置）" : option;
+                        color: option == "" ? Palette.faint : Palette.text-secondary;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component SelectField inherits Rectangle {
+    in property <string> label: "";
+    in-out property <string> value: "";
+    in property <[string]> options: [];
+    in property <bool> enabled: true;
+    callback edited(value: string);
+
+    height: 59px;
+    VerticalLayout {
+        spacing: 6px;
+        Text {
+            text: root.label;
+            color: Palette.text-secondary;
+            font-size: 12px;
+            font-weight: Palette.font-weight-semibold;
+            vertical-alignment: center;
+            height: 17px;
+        }
+        DropdownControl {
+            options: root.options;
+            value: root.value;
+            enabled: root.enabled;
+            selected(index) => {
+                root.value = root.options[index];
+                root.edited(root.value);
+            }
+        }
+    }
+}
+export component ChoiceField inherits VerticalLayout {
+    in property <string> label: "";
+    in-out property <string> value: "";
+    in property <[string]> options: [];
+    in property <bool> select: true;
+    in property <bool> enabled: true;
+    in property <bool> read-only: false;
+    callback edited(value: string);
+
+    spacing: 0px;
+    if root.select && !root.read-only : SelectField {
+        label: root.label;
+        value <=> root.value;
+        options: root.options;
+        enabled: root.enabled;
+        edited(value) => { root.edited(value); }
+    }
+    if !root.select || root.read-only : StringField {
+        label: root.label;
+        value <=> root.value;
+        enabled: root.enabled;
+        read-only: root.read-only;
+        edited(value) => { root.edited(value); }
+    }
+}
+
+component BareTextInput inherits Rectangle {
+    in-out property <string> value: "";
+    in property <bool> enabled: true;
+    in property <bool> read-only: false;
+    in property <string> placeholder: "";
+    out property <bool> editing: input.has-focus;
+    callback edited(value: string);
+
+    height: 36px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: input.has-focus && root.enabled ? Palette.focus-ring
+        : root.enabled ? Palette.border-strong : Palette.border;
+    background: root.enabled && !root.read-only ? Palette.surface : Palette.surface-soft;
+    clip: true;
+
+    editor-viewport := Flickable {
+        x: 10px;
+        width: parent.width - 20px;
+        height: parent.height;
+        interactive: false;
+        mouse-drag-pan-enabled: false;
+        content-width: max(self.width, input.preferred-width);
+        content-height: self.height;
+
+        input := TextInput {
+            x: 0px;
+            width: max(editor-viewport.width, self.preferred-width);
+            height: editor-viewport.height;
+            text <=> root.value;
+            enabled: root.enabled;
+            read-only: root.read-only;
+            color: root.enabled ? Palette.text : Palette.muted;
+            selection-background-color: Palette.selection;
+            selection-foreground-color: Palette.on-primary;
+            font-size: 12.5px;
+            vertical-alignment: center;
+            edited => { root.edited(root.value); }
+            cursor-position-changed(cursor-position) => {
+                if (cursor-position.x + editor-viewport.content-x < 0px) {
+                    editor-viewport.content-x = -cursor-position.x;
+                } else if (cursor-position.x + editor-viewport.content-x > editor-viewport.width - self.text-cursor-width) {
+                    editor-viewport.content-x = editor-viewport.width - cursor-position.x - self.text-cursor-width;
+                }
+            }
+        }
+    }
+}
+
+export component CustomPropertyEditor inherits Rectangle {
+    in property <string> name: "";
+    in property <string> value: "";
+    in property <int> kind: 0;
+    in property <bool> enabled: true;
+    in property <bool> kind-enabled: true;
+    callback name-edited(value: string);
+    callback value-edited(value: string);
+    callback kind-edited(kind: int);
+    callback remove-requested();
+
+    property <string> local-name: root.name;
+    property <string> local-value: root.value;
+    property <int> local-kind: root.kind;
+    changed name => { if (!name-input.editing) { root.local-name = root.name; } }
+    changed value => { if (!value-input.editing) { root.local-value = root.value; } }
+    changed kind => { root.local-kind = root.kind; }
+
+    height: 44px;
+
+    HorizontalLayout {
+        cross-axis-alignment: center;
+        spacing: 10px;
+
+        name-input := BareTextInput {
+            horizontal-stretch: 0.85;
+            value <=> root.local-name;
+            enabled: root.enabled;
+            edited(value) => { root.name-edited(value); }
+        }
+        value-input := BareTextInput {
+            horizontal-stretch: 1.35;
+            value <=> root.local-value;
+            enabled: root.enabled;
+            edited(value) => { root.value-edited(value); }
+        }
+        DropdownControl {
+            width: 118px;
+            height: 36px;
+            options: ["文本", "数字", "是/否", "日期", "其他"];
+            value: ["文本", "数字", "是/否", "日期", "其他"][root.local-kind];
+            enabled: root.enabled && root.kind-enabled;
+            selected(index) => {
+                root.local-kind = index;
+                root.kind-edited(index);
+            }
+        }
+        Rectangle {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            background: delete-touch.has-hover && root.enabled ? Palette.delete-soft : #00000000;
+            accessible-role: button;
+            accessible-label: "删除属性";
+            accessible-enabled: root.enabled;
+            delete-touch := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: pointer;
+                clicked => { root.remove-requested(); }
+            }
+            AppIcon {
+                source: @image-url("assets/icons/trash.svg");
+                icon-size: 14px;
+                tint: delete-touch.has-hover ? Palette.danger : Palette.faint;
+                x: 8px;
+                y: 8px;
+            }
+        }
+    }
+}
+
+export component Card inherits Rectangle {
+    in property <length> inset: 20px;
+    vertical-stretch: 0;
+    background: Palette.surface;
+    border-width: 1px;
+    border-color: Palette.border;
+    border-radius: Palette.radius-medium;
+
+    VerticalLayout {
+        padding: root.inset;
+        padding-bottom: root.inset + 3px;
+        spacing: 16px;
+        @children
+    }
+}
+
+export component FileBadge inherits Rectangle {
+    in property <string> text: "?";
+    in property <color> foreground: #0d61df;
+    in property <color> fill: #e8f2ff;
+    in property <color> stroke: #bcd6ff;
+
+    width: 40px;
+    height: 46px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: root.stroke;
+    background: root.fill;
+
+    Text {
+        text: root.text;
+        color: root.foreground;
+        font-size: (root.text == "PDF" || root.text == "PNG") ? 11px : 16px;
+        font-weight: Palette.font-weight-bold;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+export component ToggleRow inherits Rectangle {
+    in property <string> title: "";
+    in property <string> description: "";
+    in-out property <bool> checked: false;
+    in property <bool> enabled: true;
+    callback toggled(value: bool);
+
+    height: 52px;
+    background: #00000000;
+    accessible-role: switch;
+    accessible-label: root.title;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            if (root.enabled) {
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+            }
+        }
+    }
+
+    HorizontalLayout {
+        cross-axis-alignment: center;
+        spacing: 18px;
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.title;
+                color: root.enabled ? Palette.text-secondary : Palette.faint;
+                font-size: 12px;
+                font-weight: Palette.font-weight-semibold;
+            }
+            Text {
+                text: root.description;
+                color: Palette.muted;
+                font-size: 10.5px;
+            }
+        }
+        Rectangle {
+            width: 34px;
+            height: 20px;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: root.checked ? Palette.primary : Palette.toggle-border;
+            background: root.checked ? Palette.primary : Palette.toggle-off;
+            Rectangle {
+                width: 14px;
+                height: 14px;
+                border-radius: 7px;
+                background: Palette.on-primary;
+                x: root.checked ? 17px : 2px;
+                y: 2px;
+                animate x { duration: 120ms; }
+            }
+        }
+    }
+}
+
+export component DetailRow inherits Rectangle {
+    in property <string> label: "";
+    in property <string> value: "";
+    height: 36px;
+    background: #00000000;
+
+    HorizontalLayout {
+        cross-axis-alignment: center;
+        spacing: 14px;
+        Text {
+            text: root.label;
+            width: 118px;
+            color: Palette.muted;
+            font-size: 11px;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.value;
+            color: Palette.detail-value;
+            font-size: 12px;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+    }
+
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        width: 100%;
+        background: Palette.divider;
+    }
+}
+
+export component InfoBanner inherits Rectangle {
+    in property <string> text: "";
+    in property <bool> warning: false;
+    height: text == "" ? 0px : 40px;
+    visible: text != "";
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: root.warning ? Palette.warning-border : Palette.info-border;
+    background: root.warning ? Palette.warning-soft : Palette.primary-soft;
+
+    HorizontalLayout {
+        cross-axis-alignment: center;
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        AppIcon {
+            source: root.warning ? @image-url("assets/icons/warning.svg") : @image-url("assets/icons/info.svg");
+            icon-size: 15px;
+            tint: root.warning ? Palette.warning : Palette.primary;
+        }
+        Text {
+            text: root.text;
+            color: root.warning ? Palette.warning : Palette.text-secondary;
+            font-size: 11px;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            wrap: word-wrap;
+        }
+    }
+}
+
+export component Toast inherits Rectangle {
+    in property <string> text: "";
+    in property <bool> error: false;
+    in property <bool> shown: false;
+    width: 340px;
+    height: 42px;
+    border-radius: 9px;
+    background: Palette.toast-background;
+    opacity: root.shown ? 1 : 0;
+    visible: root.opacity > 0;
+    drop-shadow-blur: 18px;
+    drop-shadow-color: Palette.shadow;
+    drop-shadow-offset-y: 8px;
+    animate opacity { duration: 150ms; }
+
+    HorizontalLayout {
+        cross-axis-alignment: center;
+        padding-left: 11px;
+        padding-right: 14px;
+        spacing: 9px;
+        Rectangle {
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            background: root.error ? Palette.danger : Palette.status-ok;
+            AppIcon {
+                source: root.error ? @image-url("assets/icons/warning.svg") : @image-url("assets/icons/check.svg");
+                icon-size: 12px;
+                tint: Palette.on-toast;
+                x: 4px;
+                y: 4px;
+            }
+        }
+        Text {
+            text: root.text;
+            color: Palette.on-toast;
+            font-size: 11.5px;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}

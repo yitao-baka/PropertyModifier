@@ -1,0 +1,1238 @@
+import { Palette, CustomPropertyRow } from "theme.slint";
+import {
+    AppButton, AppIcon, WindowControl, GroupNavItem, StringField,
+    ChoiceField, CustomPropertyEditor, Card, FileBadge, ToggleRow, DetailRow,
+    InfoBanner, Toast,
+} from "common.slint";
+
+export component AppWindow inherits Window {
+    title: "PropertyModifier - 属性修改器";
+    icon: @image-url("assets/brand/app-icon.png");
+    no-frame: true;
+    resize-border-width: 6px;
+    preferred-width: 980px;
+    preferred-height: 620px;
+    min-width: 980px;
+    min-height: 620px;
+    default-font-family: "Microsoft YaHei UI";
+    default-font-size: 13px;
+    default-font-weight: Palette.font-weight-regular;
+    background: Palette.window;
+
+    in property <bool> has-file: false;
+    in property <bool> busy: false;
+    in property <bool> dirty: false;
+    in property <bool> metadata-editable: false;
+    in property <bool> custom-enabled: false;
+    in property <bool> custom-kinds-enabled: true;
+    in-out property <bool> dark-mode: false;
+    changed dark-mode => { Palette.dark = root.dark-mode; }
+
+    in property <string> file-name: "尚未打开文件";
+    in property <string> file-type: "等待选择文件";
+    in property <string> file-size: "";
+    in property <string> file-path: "";
+    in property <string> file-dir: "";
+    in property <string> format-code: "FILE";
+    in property <string> format-label: "";
+    in property <string> modified-short: "";
+    in property <string> badge-text: "?";
+    in property <image> file-icon;
+    in property <color> badge-foreground: #0d61df;
+    in property <color> badge-fill: #e8f2ff;
+    in property <color> badge-stroke: #bcd6ff;
+
+    in property <string> file-created: "";
+    in property <string> file-modified: "";
+    in property <string> file-accessed: "";
+    in property <string> file-size-detail: "";
+    in property <string> file-type-detail: "";
+
+    in property <string> read-state-text: "等待文件";
+    in property <int> read-state-kind: 3;
+    in property <string> save-state-text: "未打开文件";
+    in property <int> save-state-kind: 0;
+    in property <string> notice-text: "";
+    in property <bool> notice-warning: false;
+    in property <string> last-saved: "";
+
+    in property <int> common-count: 0;
+    in property <int> common-card-count: 0;
+    in property <int> extended-count: 0;
+    in property <int> file-count: 9;
+    in-out property <int> active-group: 0;
+
+    in property <string> label0: "标题";
+    in property <string> label1: "主题";
+    in property <string> label2: "作者";
+    in property <string> label3: "类别";
+    in property <string> label4: "关键词";
+    in property <string> label5: "备注";
+    in property <string> label6: "上次修改者";
+    in property <string> label7: "修订号";
+    in property <string> label8: "创建时间";
+    in property <string> label9: "修改时间";
+    in property <string> label10: "公司";
+    in property <string> label11: "经理";
+    in property <string> label12: "内容状态";
+    in property <string> label13: "语言";
+    in property <string> label14: "版本";
+    in property <string> label15: "超链接基址";
+
+    in-out property <string> value0: "";
+    in-out property <string> value1: "";
+    in-out property <string> value2: "";
+    in-out property <string> value3: "";
+    in-out property <string> value4: "";
+    in-out property <string> value5: "";
+    in-out property <string> value6: "";
+    in-out property <string> value7: "";
+    in-out property <string> value8: "";
+    in-out property <string> value9: "";
+    in-out property <string> value10: "";
+    in-out property <string> value11: "";
+    in-out property <string> value12: "";
+    in-out property <string> value13: "";
+    in-out property <string> value14: "";
+    in-out property <string> value15: "";
+
+    in property <bool> field0-enabled: true;
+    in property <bool> field1-enabled: true;
+    in property <bool> field2-enabled: true;
+    in property <bool> field3-enabled: true;
+    in property <bool> field4-enabled: true;
+    in property <bool> field5-enabled: true;
+    in property <bool> field6-enabled: true;
+    in property <bool> field7-enabled: true;
+    in property <bool> field8-enabled: true;
+    in property <bool> field9-enabled: true;
+    in property <bool> field10-enabled: true;
+    in property <bool> field11-enabled: true;
+    in property <bool> field12-enabled: true;
+    in property <bool> field13-enabled: true;
+    in property <bool> field14-enabled: true;
+    in property <bool> field15-enabled: true;
+
+    in property <bool> field0-readonly: false;
+    in property <bool> field1-readonly: false;
+    in property <bool> field2-readonly: false;
+    in property <bool> field3-readonly: false;
+    in property <bool> field4-readonly: false;
+    in property <bool> field5-readonly: false;
+    in property <bool> field6-readonly: false;
+    in property <bool> field7-readonly: false;
+    in property <bool> field8-readonly: false;
+    in property <bool> field9-readonly: false;
+    in property <bool> field10-readonly: false;
+    in property <bool> field11-readonly: false;
+    in property <bool> field12-readonly: false;
+    in property <bool> field13-readonly: false;
+    in property <bool> field14-readonly: false;
+    in property <bool> field15-readonly: false;
+
+    in property <[string]> status-options: ["草稿", "评审中", "已批准", "已归档"];
+    in property <[string]> language-options: ["简体中文 (zh-CN)", "English (en-US)", "日本語 (ja-JP)"];
+    in property <bool> status-select: true;
+    in property <bool> language-select: true;
+
+    in property <[CustomPropertyRow]> custom-properties: [];
+    in-out property <bool> attr-readonly: false;
+    in-out property <bool> attr-hidden: false;
+    in-out property <bool> attr-archive: false;
+
+    in-out property <string> toast-text: "";
+    in-out property <bool> toast-visible: false;
+    in-out property <bool> toast-error: false;
+    in property <string> drop-hint: "拖入文件，或 浏览";
+
+    callback open-requested();
+    callback save-requested();
+    callback save-as-requested();
+    callback reset-requested();
+    callback close-requested();
+    callback field-changed();
+    callback attribute-changed();
+    callback custom-add-requested();
+    callback custom-delete-requested(index: int);
+    callback custom-changed(index: int, field: int, value: string);
+    callback custom-kind-changed(index: int, kind: int);
+    callback native-drop-init-requested();
+
+    property <bool> is-maximized: root.maximized;
+    property <string> current-view-title:
+        root.active-group == 0 ? "常用信息"
+        : root.active-group == 1 ? "扩展信息"
+        : root.active-group == 2 ? "自定义属性"
+        : "文件属性";
+    property <string> current-view-eyebrow:
+        root.format-code + " · " + (root.active-group == 0 ? "CORE PROPERTIES"
+        : root.active-group == 1 ? "EXTENDED PROPERTIES"
+        : root.active-group == 2 ? "CUSTOM PROPERTIES"
+        : "FILE SYSTEM");
+    property <string> current-view-description:
+        root.active-group == 0 ? "这些字段会写入文件的核心属性，并在支持该格式的查看器中显示。"
+        : root.active-group == 1 ? "记录组织、来源和格式特定的扩展信息。"
+        : root.active-group == 2 ? "按文件保存团队自己的业务字段，适合标记项目与密级。"
+        : "查看文件系统信息，并可修改 Windows 文件属性。";
+    in-out property <bool> native-drop-active: false;
+    property <bool> native-drop-init-done: false;
+    property <bool> drop-active: root.native-drop-active;
+
+
+
+    forward-focus: shortcut-scope;
+
+    shortcut-scope := FocusScope {
+        width: 100%;
+        height: 100%;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(event) => {
+            if (event.modifiers.control && event.text == Key.O && !root.busy) {
+                root.open-requested();
+                return accept;
+            }
+            if (event.modifiers.control && event.text == Key.S && root.has-file && root.dirty && !root.busy) {
+                root.save-requested();
+                return accept;
+            }
+            return reject;
+        }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        background: Palette.window;
+        border-width: 1px;
+        border-color: Palette.window-border;
+
+        VerticalLayout {
+            spacing: 0px;
+
+            Rectangle {
+                height: 46px;
+                background: Palette.titlebar;
+                border-width: 1px;
+                border-color: Palette.border;
+                WindowMoveArea { }
+
+                HorizontalLayout {
+                    cross-axis-alignment: center;
+                    padding-left: 15px;
+                    spacing: 9px;
+                    Image {
+                        source: @image-url("assets/brand/app-icon.png");
+                        width: 27px;
+                        height: 27px;
+                    }
+                    Text {
+                        text: "PropertyModifier";
+                        color: Palette.text;
+                        font-size: 13.5px;
+                        font-weight: Palette.font-weight-semibold;
+                        vertical-alignment: center;
+                    }
+                    Rectangle {
+                        width: 1px;
+                        height: 16px;
+                        background: Palette.border-strong;
+                    }
+                    Text {
+                        text: "属性修改器";
+                        color: Palette.muted;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    WindowControl {
+                        icon: root.dark-mode ? @image-url("assets/icons/sun.svg") : @image-url("assets/icons/moon.svg");
+                        accessible-text: root.dark-mode ? "切换到浅色模式" : "切换到深色模式";
+                        clicked => { root.dark-mode = !root.dark-mode; }
+                    }
+                    WindowControl {
+                        icon: @image-url("assets/icons/minimize.svg");
+                        accessible-text: "最小化";
+                        clicked => { root.minimized = true; }
+                    }
+                    WindowControl {
+                        icon: root.maximized ? @image-url("assets/icons/restore.svg") : @image-url("assets/icons/maximize.svg");
+                        accessible-text: root.maximized ? "还原" : "最大化";
+                        clicked => { root.maximized = !root.maximized; }
+                    }
+                    WindowControl {
+                        icon: @image-url("assets/icons/close.svg");
+                        accessible-text: "关闭";
+                        close: true;
+                        clicked => { root.close-requested(); }
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 58px;
+                background: Palette.window;
+
+                HorizontalLayout {
+                    cross-axis-alignment: center;
+                    padding-left: 17px;
+                    padding-right: 17px;
+                    spacing: 18px;
+                    AppButton {
+                        text: "打开文件";
+                        icon: @image-url("assets/icons/folder.svg");
+                        show-icon: true;
+                        primary: true;
+                        clicked => { root.open-requested(); }
+                    }
+                    Rectangle {
+                        width: 1px;
+                        height: 22px;
+                        background: Palette.border;
+                    }
+                    AppButton {
+                        text: "另存为";
+                        icon: @image-url("assets/icons/save-as.svg");
+                        show-icon: true;
+                        enabled: root.has-file && !root.busy;
+                        clicked => { root.save-as-requested(); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text {
+                        text: root.has-file ? (root.file-dir == "" ? root.file-name : root.file-dir + "   ›   " + root.file-name) : "打开一个文件以查看和编辑元数据";
+                        color: Palette.muted;
+                        font-size: 11.5px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Rectangle {
+                        height: 28px;
+                        horizontal-stretch: 0;
+                        border-radius: 14px;
+                        border-width: 1px;
+                        border-color: root.read-state-kind == 1 ? Palette.warning-border : Palette.border;
+                        background: root.read-state-kind == 1 ? Palette.warning-soft
+                            : root.read-state-kind == 3 ? Palette.surface-soft : Palette.surface;
+
+                        HorizontalLayout {
+                            cross-axis-alignment: center;
+                            padding-left: 10px;
+                            padding-right: 10px;
+                            spacing: 7px;
+                            Rectangle {
+                                width: 6px;
+                                height: 6px;
+                                border-radius: 3px;
+                                background: root.read-state-kind == 0 ? Palette.status-ok
+                                    : root.read-state-kind == 1 ? Palette.status-warning
+                                    : root.read-state-kind == 2 ? Palette.primary
+                                    : Palette.faint;
+                            }
+                            Text {
+                                text: root.read-state-text;
+                                color: root.read-state-kind == 1 ? Palette.warning : Palette.muted;
+                                font-size: 11px;
+                                font-weight: Palette.font-weight-medium;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                vertical-stretch: 1;
+                background: Palette.page;
+
+                HorizontalLayout {
+                    cross-axis-alignment: center;
+                    spacing: 0px;
+
+                    Rectangle {
+                        width: 286px;
+                        height: 100%;
+                        background: Palette.sidebar;
+
+                        VerticalLayout {
+                            padding-top: 18px;
+                            padding-left: 15px;
+                            padding-right: 15px;
+                            padding-bottom: 14px;
+                            spacing: 0px;
+
+                            Text {
+                                text: "当前文件";
+                                color: Palette.faint;
+                                font-size: 10.5px;
+                                font-weight: Palette.font-weight-semibold;
+                                letter-spacing: 0.9px;
+                                horizontal-alignment: left;
+                            }
+
+                            Rectangle {
+                                height: 4px;
+                                background: #00000000;
+                            }
+
+                            Rectangle {
+                                vertical-stretch: 0;
+                                border-radius: Palette.radius-medium;
+                                border-width: 1px;
+                                border-color: Palette.border;
+                                background: Palette.surface;
+
+                                VerticalLayout {
+                                    padding: 14px;
+                                    spacing: 10px;
+
+                                    HorizontalLayout {
+                                        cross-axis-alignment: center;
+                                        spacing: 11px;
+                                        if root.has-file && root.file-icon.width > 0 : Image {
+                                            source: root.file-icon;
+                                            width: 40px;
+                                            height: 46px;
+                                            image-fit: contain;
+                                        }
+                                        if !root.has-file || root.file-icon.width <= 0 : FileBadge {
+                                            text: root.badge-text;
+                                            foreground: root.badge-foreground;
+                                            fill: root.badge-fill;
+                                            stroke: root.badge-stroke;
+                                        }
+                                        VerticalLayout {
+                                            spacing: 3px;
+                                            alignment: center;
+                                            Text {
+                                                text: root.file-name;
+                                                color: Palette.text;
+                                                font-size: 13px;
+                                                font-weight: Palette.font-weight-semibold;
+                                                overflow: elide;
+                                            }
+                                            Text {
+                                                text: root.has-file ? root.file-type + "  ·  " + root.file-size : root.file-type;
+                                                color: Palette.muted;
+                                                font-size: 11.5px;
+                                                overflow: elide;
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        height: 28px;
+                                        border-radius: 6px;
+                                        background: Palette.surface-soft;
+                                        Text {
+                                            x: 8px;
+                                            width: parent.width - 16px;
+                                            text: root.has-file ? root.file-path : "打开本地文件后显示位置";
+                                            color: root.has-file ? Palette.muted : Palette.faint;
+                                            font-size: 10.5px;
+                                            vertical-alignment: center;
+                                            overflow: elide;
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        height: 1px;
+                                        background: Palette.divider;
+                                    }
+
+                                    HorizontalLayout {
+                                        cross-axis-alignment: center;
+                                        spacing: 8px;
+                                        VerticalLayout {
+                                            spacing: 2px;
+                                            horizontal-stretch: 1;
+                                            Text { text: "格式"; color: Palette.faint; font-size: 9.5px; font-weight: Palette.font-weight-semibold; }
+                                            Text { text: root.has-file ? root.format-label : "—"; color: Palette.text-secondary; font-size: 11.5px; font-weight: Palette.font-weight-semibold; overflow: elide; }
+                                        }
+                                        VerticalLayout {
+                                            spacing: 2px;
+                                            horizontal-stretch: 1;
+                                            Text { text: "修改"; color: Palette.faint; font-size: 9.5px; font-weight: Palette.font-weight-semibold; }
+                                            Text { text: root.has-file ? root.modified-short : "—"; color: Palette.text-secondary; font-size: 11.5px; font-weight: Palette.font-weight-semibold; overflow: elide; }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Rectangle { height: 10px; background: #00000000; }
+
+                            Rectangle {
+                                height: 38px;
+                                vertical-stretch: 0;
+                                border-radius: Palette.radius-small;
+                                border-width: 1px;
+                                border-color: root.drop-active ? Palette.drop-border-active : Palette.drop-border;
+                                background: root.drop-active ? Palette.primary-soft : #00000000;
+
+                                drop-touch := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.open-requested(); }
+                                }
+
+                                HorizontalLayout {
+                                    cross-axis-alignment: center;
+                                    alignment: center;
+                                    spacing: 7px;
+                                    Rectangle {
+                                        width: 18px;
+                                        height: 18px;
+                                        border-radius: 9px;
+                                        background: Palette.primary-soft;
+                                        AppIcon {
+                                            source: @image-url("assets/icons/plus.svg");
+                                            icon-size: 12px;
+                                            tint: Palette.primary;
+                                            x: 3px;
+                                            y: 3px;
+                                        }
+                                    }
+                                    Text {
+                                        text: root.drop-active ? "松开以打开文件" : "拖入文件，或 浏览";
+                                        color: root.drop-active ? Palette.primary : Palette.muted;
+                                        font-size: 11.5px;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+
+                            if root.has-file : Rectangle {
+                                height: 22px;
+                                background: #00000000;
+                            }
+
+                            if root.has-file : Text {
+                                vertical-stretch: 0;
+                                text: "属性分组";
+                                color: Palette.faint;
+                                font-size: 10.5px;
+                                font-weight: Palette.font-weight-semibold;
+                                letter-spacing: 0.9px;
+                                horizontal-alignment: left;
+                                height: 24px;
+                                vertical-alignment: center;
+                            }
+
+                            if root.has-file : VerticalLayout {
+                                vertical-stretch: 0;
+                                spacing: 3px;
+                                GroupNavItem {
+                                    text: "常用信息";
+                                    count: root.common-count;
+                                    icon: @image-url("assets/icons/file.svg");
+                                    active: root.active-group == 0;
+                                    clicked => { root.active-group = 0; }
+                                }
+                                GroupNavItem {
+                                    text: "扩展信息";
+                                    count: root.extended-count;
+                                    icon: @image-url("assets/icons/panel.svg");
+                                    active: root.active-group == 1;
+                                    clicked => { root.active-group = 1; }
+                                }
+                                GroupNavItem {
+                                    text: "自定义属性";
+                                    count: root.custom-properties.length;
+                                    icon: @image-url("assets/icons/tags.svg");
+                                    active: root.active-group == 2;
+                                    clicked => { root.active-group = 2; }
+                                }
+                                GroupNavItem {
+                                    text: "文件属性";
+                                    count: root.file-count;
+                                    icon: @image-url("assets/icons/info.svg");
+                                    active: root.active-group == 3;
+                                    clicked => { root.active-group = 3; }
+                                }
+                            }
+
+                            Rectangle { vertical-stretch: 1; }
+
+                            Rectangle {
+                                height: root.has-file ? 40px : 0px;
+                                vertical-stretch: 0;
+                                visible: root.has-file;
+                                border-radius: 8px;
+                                background: Palette.surface-muted;
+
+                                HorizontalLayout {
+                                    cross-axis-alignment: center;
+                                    padding-left: 9px;
+                                    padding-right: 9px;
+                                    spacing: 8px;
+                                    Rectangle {
+                                        width: 20px;
+                                        height: 20px;
+                                        border-radius: 6px;
+                                        background: Palette.window;
+                                        AppIcon {
+                                            source: @image-url("assets/icons/lock.svg");
+                                            icon-size: 12px;
+                                            tint: Palette.muted;
+                                            x: 4px;
+                                            y: 4px;
+                                        }
+                                    }
+                                    Text {
+                                        text: "保存前自动创建 .bak 备份";
+                                        color: Palette.muted;
+                                        font-size: 10.5px;
+                                        vertical-alignment: center;
+                                        horizontal-stretch: 1;
+                                    }
+                                }
+                            }
+
+                            Text {
+                                text: "支持 Office、PDF、图片、音频与文件属性";
+                                color: Palette.faint;
+                                font-size: 9.5px;
+                                horizontal-alignment: left;
+                                height: 22px;
+                                vertical-alignment: bottom;
+                            }
+                        }
+
+                        Rectangle {
+                            x: parent.width - 1px;
+                            width: 1px;
+                            height: 100%;
+                            background: Palette.border;
+                        }
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        height: 100%;
+                        background: Palette.page;
+
+                        VerticalLayout {
+                            spacing: 0px;
+
+                            if !root.has-file : Rectangle {
+                                vertical-stretch: 1;
+                                background: Palette.page;
+
+                                Rectangle {
+                                    width: min(540px, parent.width - 64px);
+                                    height: 280px;
+                                    border-radius: 16px;
+                                    border-width: 1px;
+                                    border-color: root.drop-active ? Palette.drop-border-active : Palette.border;
+                                    background: root.drop-active ? Palette.primary-soft : Palette.surface;
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+
+                                    VerticalLayout {
+                                        padding: 28px;
+                                        alignment: center;
+                                        spacing: 14px;
+                                        Image {
+                                            source: @image-url("assets/brand/app-icon.png");
+                                            width: 62px;
+                                            height: 62px;
+                                        }
+                                        Text {
+                                            text: root.drop-active ? "松开以打开文件" : "将文件拖到这里";
+                                            color: Palette.text;
+                                            font-size: 22px;
+                                            font-weight: Palette.font-weight-semibold;
+                                            horizontal-alignment: center;
+                                        }
+                                        Text {
+                                            text: "或从本地选择 Office 文档、PDF、图片或媒体文件";
+                                            color: Palette.muted;
+                                            font-size: 12px;
+                                            horizontal-alignment: center;
+                                        }
+                                        AppButton {
+                                            text: "打开文件";
+                                            icon: @image-url("assets/icons/folder.svg");
+                                            show-icon: true;
+                                            primary: true;
+                                            clicked => { root.open-requested(); }
+                                        }
+                                        Text {
+                                            text: "Office 属性 · PDF Info / XMP · EXIF · 媒体标签 · 文件属性";
+                                            color: Palette.faint;
+                                            font-size: 10px;
+                                            horizontal-alignment: center;
+                                        }
+                                    }
+                                }
+                            }
+
+                            if root.has-file : Rectangle {
+                                height: 105px;
+                                background: Palette.window;
+
+                                HorizontalLayout {
+                                    cross-axis-alignment: center;
+                                    padding-left: 28px;
+                                    padding-right: 28px;
+                                    padding-top: 20px;
+                                    padding-bottom: 16px;
+                                    spacing: 24px;
+
+                                    VerticalLayout {
+                                        spacing: 3px;
+                                        horizontal-stretch: 1;
+                                        Text {
+                                            text: root.current-view-eyebrow;
+                                            color: Palette.faint;
+                                            font-size: 9.5px;
+                                            font-weight: Palette.font-weight-semibold;
+                                            letter-spacing: 0.9px;
+                                        }
+                                        Text {
+                                            text: root.current-view-title;
+                                            color: Palette.text;
+                                            font-size: 22px;
+                                            font-weight: Palette.font-weight-semibold;
+                                        }
+                                        Text {
+                                            text: root.current-view-description;
+                                            color: Palette.muted;
+                                            font-size: 12px;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        height: 28px;
+                                        horizontal-stretch: 0;
+                                        border-radius: 14px;
+                                        border-width: 1px;
+                                        border-color: root.save-state-kind == 1 ? Palette.success-border
+                                            : root.save-state-kind == 2 ? Palette.warning-border
+                                            : Palette.border;
+                                        background: root.save-state-kind == 1 ? Palette.success-soft
+                                            : root.save-state-kind == 2 ? Palette.warning-soft
+                                            : Palette.surface-soft;
+
+                                        HorizontalLayout {
+                                            cross-axis-alignment: center;
+                                            padding-left: 10px;
+                                            padding-right: 10px;
+                                            spacing: 7px;
+                                            Rectangle {
+                                                width: 6px;
+                                                height: 6px;
+                                                border-radius: 3px;
+                                                background: root.save-state-kind == 1 ? Palette.status-ok
+                                                    : root.save-state-kind == 2 ? Palette.status-warning
+                                                    : root.save-state-kind == 3 ? Palette.primary
+                                                    : Palette.faint;
+                                            }
+                                            Text {
+                                                text: root.save-state-text;
+                                                color: root.save-state-kind == 2 ? Palette.warning
+                                                    : root.save-state-kind == 1 ? Palette.success
+                                                    : Palette.muted;
+                                                font-size: 10.5px;
+                                                font-weight: Palette.font-weight-semibold;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    y: parent.height - 1px;
+                                    width: 100%;
+                                    height: 1px;
+                                    background: Palette.border;
+                                }
+                            }
+
+                            if root.has-file && root.notice-text != "" : Rectangle {
+                                height: 52px;
+                                background: Palette.page;
+                                InfoBanner {
+                                    x: 28px;
+                                    y: 6px;
+                                    width: parent.width - 56px;
+                                    text: root.notice-text;
+                                    warning: root.notice-warning;
+                                }
+                            }
+
+                            if root.has-file : Rectangle {
+                                vertical-stretch: 1;
+                                background: Palette.page;
+
+                                form-viewport := Flickable {
+                                    width: 100%;
+                                    height: 100%;
+                                    interactive: true;
+                                    mouse-drag-pan-enabled: false;
+                                    content-width: self.width;
+                                    content-height: form-content.preferred-height;
+
+                                    form-content := VerticalLayout {
+                                        width: form-viewport.width;
+                                        padding-left: 28px;
+                                        padding-right: 28px;
+                                        padding-top: 18px;
+                                        padding-bottom: 24px;
+                                        spacing: 14px;
+
+                                        if root.active-group == 0 : Card {
+                                            HorizontalLayout {
+                                                cross-axis-alignment: center;
+                                                spacing: 16px;
+                                                VerticalLayout {
+                                                    spacing: 3px;
+                                                    horizontal-stretch: 1;
+                                                    Text { text: "基本信息"; color: Palette.text; font-size: 14px; font-weight: Palette.font-weight-semibold; }
+                                                    Text { text: "用于识别和检索这份文件。"; color: Palette.muted; font-size: 11px; }
+                                                }
+                                                Rectangle {
+                                                    height: 22px;
+                                                    border-radius: 5px;
+                                                    border-width: 1px;
+                                                    border-color: Palette.panel-border;
+                                                    background: Palette.surface-soft;
+                                                    HorizontalLayout {
+                                                        cross-axis-alignment: center;
+                                                        padding-left: 7px;
+                                                        padding-right: 7px;
+                                                        Text { text: root.common-card-count + " 个字段"; color: Palette.faint; font-size: 9.5px; font-weight: Palette.font-weight-semibold; vertical-alignment: center; }
+                                                    }
+                                                }
+                                            }
+
+                                            GridLayout {
+                                                spacing: 16px;
+                                                StringField {
+                                                    row: 0; col: 0; colspan: 2;
+                                                    label: root.label0; value <=> root.value0;
+                                                    enabled: root.field0-enabled; read-only: root.field0-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 1; col: 0; colspan: 2;
+                                                    label: root.label1; value <=> root.value1;
+                                                    enabled: root.field1-enabled; read-only: root.field1-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 2; col: 0;
+                                                    label: root.label2; value <=> root.value2;
+                                                    enabled: root.field2-enabled; read-only: root.field2-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 2; col: 1;
+                                                    label: root.label3; value <=> root.value3;
+                                                    enabled: root.field3-enabled; read-only: root.field3-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 3; col: 0; colspan: 2;
+                                                    label: root.label4; value <=> root.value4;
+                                                    enabled: root.field4-enabled; read-only: root.field4-readonly;
+                                                    hint: "使用逗号分隔多个关键词";
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 4; col: 0; colspan: 2;
+                                                    label: root.label5; value <=> root.value5;
+                                                    enabled: root.field5-enabled; read-only: root.field5-readonly;
+                                                    multiline: true;
+                                                    input-height: 82px;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                            }
+                                        }
+
+                                        if root.active-group == 0 : Card {
+                                            HorizontalLayout {
+                                                cross-axis-alignment: center;
+                                                spacing: 16px;
+                                                VerticalLayout {
+                                                    spacing: 3px;
+                                                    horizontal-stretch: 1;
+                                                    Text { text: "来源与时间"; color: Palette.text; font-size: 14px; font-weight: Palette.font-weight-semibold; }
+                                                    Text { text: "记录版本和最近一次编辑信息。"; color: Palette.muted; font-size: 11px; }
+                                                }
+                                            }
+                                            GridLayout {
+                                                spacing: 16px;
+                                                StringField {
+                                                    row: 0; col: 0;
+                                                    label: root.label6; value <=> root.value6;
+                                                    enabled: root.field6-enabled; read-only: root.field6-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 0; col: 1;
+                                                    label: root.label7; value <=> root.value7;
+                                                    enabled: root.field7-enabled; read-only: root.field7-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 1; col: 0;
+                                                    label: root.label8; value <=> root.value8;
+                                                    enabled: root.field8-enabled; read-only: root.field8-readonly;
+                                                    hint: "YYYY-MM-DD HH:MM";
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 1; col: 1;
+                                                    label: root.label9; value <=> root.value9;
+                                                    enabled: root.field9-enabled; read-only: root.field9-readonly;
+                                                    hint: "YYYY-MM-DD HH:MM";
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                            
+                                            }
+                                        }
+
+                                        if root.active-group == 1 : Card {
+                                            HorizontalLayout {
+                                                cross-axis-alignment: center;
+                                                spacing: 16px;
+                                                VerticalLayout {
+                                                    spacing: 3px;
+                                                    horizontal-stretch: 1;
+                                                    Text { text: "来源信息"; color: Palette.text; font-size: 14px; font-weight: Palette.font-weight-semibold; }
+                                                    Text { text: "随文件一起分发的归属和状态信息。"; color: Palette.muted; font-size: 11px; }
+                                                }
+                                                Rectangle {
+                                                    height: 22px;
+                                                    border-radius: 5px;
+                                                    border-width: 1px;
+                                                    border-color: Palette.panel-border;
+                                                    background: Palette.surface-soft;
+                                                    HorizontalLayout {
+                                                        cross-axis-alignment: center;
+                                                        padding-left: 7px;
+                                                        padding-right: 7px;
+                                                        Text { text: root.extended-count + " 个字段"; color: Palette.faint; font-size: 9.5px; font-weight: Palette.font-weight-semibold; vertical-alignment: center; }
+                                                    }
+                                                }
+                                            }
+                                            GridLayout {
+                                                spacing: 16px;
+                                                StringField {
+                                                    row: 0; col: 0; colspan: 2;
+                                                    label: root.label10; value <=> root.value10;
+                                                    enabled: root.field10-enabled; read-only: root.field10-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 1; col: 0;
+                                                    label: root.label11; value <=> root.value11;
+                                                    enabled: root.field11-enabled; read-only: root.field11-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                ChoiceField {
+                                                    row: 1; col: 1;
+                                                    label: root.label12; value <=> root.value12;
+                                                    options: root.status-options;
+                                                    select: root.status-select;
+                                                    enabled: root.field12-enabled; read-only: root.field12-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                            }
+                                        }
+
+                                        if root.active-group == 1 : Card {
+                                            VerticalLayout {
+                                                spacing: 3px;
+                                                Text { text: "文档设置"; color: Palette.text; font-size: 14px; font-weight: Palette.font-weight-semibold; }
+                                                Text { text: "语言、版本与格式特定的附加信息。"; color: Palette.muted; font-size: 11px; }
+                                            }
+                                            GridLayout {
+                                                spacing: 16px;
+                                                ChoiceField {
+                                                    row: 0; col: 0;
+                                                    label: root.label13; value <=> root.value13;
+                                                    options: root.language-options;
+                                                    select: root.language-select;
+                                                    enabled: root.field13-enabled; read-only: root.field13-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 0; col: 1;
+                                                    label: root.label14; value <=> root.value14;
+                                                    enabled: root.field14-enabled; read-only: root.field14-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                                StringField {
+                                                    row: 1; col: 0; colspan: 2;
+                                                    label: root.label15; value <=> root.value15;
+                                                    enabled: root.field15-enabled; read-only: root.field15-readonly;
+                                                    edited(value) => { root.field-changed(); }
+                                                }
+                                            }
+                                        }
+
+                                        if root.active-group == 2 : Card {
+                                            HorizontalLayout {
+                                                cross-axis-alignment: center;
+                                                spacing: 16px;
+                                                VerticalLayout {
+                                                    spacing: 3px;
+                                                    horizontal-stretch: 1;
+                                                    Text { text: "自定义属性"; color: Palette.text; font-size: 14px; font-weight: Palette.font-weight-semibold; }
+                                                    Text { text: "保存业务系统或团队约定的附加字段。"; color: Palette.muted; font-size: 11px; }
+                                                }
+                                                AppButton {
+                                                    text: "添加属性";
+                                                    icon: @image-url("assets/icons/plus.svg");
+                                                    show-icon: true;
+                                                    compact: true;
+                                                    secondary: true;
+                                                    enabled: root.custom-enabled && root.metadata-editable && !root.busy;
+                                                    clicked => { root.custom-add-requested(); }
+                                                }
+                                            }
+
+                                            if !root.custom-enabled : Rectangle {
+                                                height: 52px;
+                                                border-radius: 8px;
+                                                background: Palette.surface-soft;
+                                                HorizontalLayout {
+                                                    cross-axis-alignment: center;
+                                                    padding-left: 12px;
+                                                    padding-right: 12px;
+                                                    spacing: 8px;
+                                                    AppIcon {
+                                                        source: @image-url("assets/icons/info.svg");
+                                                        icon-size: 15px;
+                                                        tint: Palette.muted;
+                                                    }
+                                                    Text {
+                                                        text: "当前格式不支持自定义属性编辑。";
+                                                        color: Palette.muted;
+                                                        font-size: 11px;
+                                                        vertical-alignment: center;
+                                                    }
+                                                }
+                                            }
+
+                                            if root.custom-enabled : VerticalLayout {
+                                                spacing: 0px;
+
+                                                HorizontalLayout {
+                                                    cross-axis-alignment: center;
+                                                    height: 25px;
+                                                    spacing: 10px;
+                                                    Rectangle {
+                                                        horizontal-stretch: 0.85;
+                                                        height: 25px;
+                                                        Text { width: 100%; text: "属性名称"; color: Palette.faint; font-size: 9.5px; font-weight: Palette.font-weight-semibold; vertical-alignment: center; }
+                                                    }
+                                                    Rectangle {
+                                                        horizontal-stretch: 1.35;
+                                                        height: 25px;
+                                                        Text { width: 100%; text: "值"; color: Palette.faint; font-size: 9.5px; font-weight: Palette.font-weight-semibold; vertical-alignment: center; }
+                                                    }
+                                                    Text { width: 118px; text: "类型"; color: Palette.faint; font-size: 9.5px; font-weight: Palette.font-weight-semibold; vertical-alignment: center; }
+                                                    Rectangle { width: 30px; }
+                                                }
+
+                                                for item[index] in root.custom-properties : CustomPropertyEditor {
+                                                    name: item.name;
+                                                    value: item.value;
+                                                    kind: item.kind;
+                                                    enabled: root.metadata-editable && !root.busy;
+                                                    kind-enabled: root.custom-kinds-enabled;
+                                                    name-edited(value) => { root.custom-changed(index, 0, value); }
+                                                    value-edited(value) => { root.custom-changed(index, 1, value); }
+                                                    kind-edited(kind) => { root.custom-kind-changed(index, kind); }
+                                                    remove-requested => { root.custom-delete-requested(index); }
+                                                }
+
+                                                if root.custom-properties.length == 0 : Text {
+                                                    text: "尚未添加自定义属性";
+                                                    color: Palette.faint;
+                                                    font-size: 11px;
+                                                    height: 42px;
+                                                    vertical-alignment: center;
+                                                    horizontal-alignment: center;
+                                                }
+
+                                                Rectangle {
+                                                    height: 1px;
+                                                    background: Palette.divider;
+                                                }
+                                                Rectangle { height: 9px; background: #00000000; }
+                                                HorizontalLayout {
+                                                    cross-axis-alignment: center;
+                                                    spacing: 7px;
+                                                    AppIcon {
+                                                        source: @image-url("assets/icons/info.svg");
+                                                        icon-size: 14px;
+                                                        tint: Palette.muted;
+                                                    }
+                                                    Text {
+                                                        text: "不同文件格式支持的类型可能不同；保存时会自动校验。";
+                                                        color: Palette.muted;
+                                                        font-size: 10px;
+                                                        vertical-alignment: center;
+                                                        horizontal-stretch: 1;
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        if root.active-group == 3 : Card {
+                                            VerticalLayout {
+                                                spacing: 3px;
+                                                Text { text: "文件信息"; color: Palette.text; font-size: 14px; font-weight: Palette.font-weight-semibold; }
+                                                Text { text: "由文件系统和操作系统提供，部分字段不可直接修改。"; color: Palette.muted; font-size: 11px; }
+                                            }
+                                            VerticalLayout {
+                                                spacing: 0px;
+                                                DetailRow { label: "位置"; value: root.file-path; }
+                                                DetailRow { label: "大小"; value: root.file-size-detail; }
+                                                DetailRow { label: "文件类型"; value: root.file-type-detail; }
+                                                DetailRow { label: "创建时间"; value: root.file-created; }
+                                                DetailRow { label: "修改时间"; value: root.file-modified; }
+                                                DetailRow { label: "访问时间"; value: root.file-accessed; }
+                                            }
+                                        }
+
+                                        if root.active-group == 3 : Card {
+                                            VerticalLayout {
+                                                spacing: 3px;
+                                                Text { text: "系统属性"; color: Palette.text; font-size: 14px; font-weight: Palette.font-weight-semibold; }
+                                                Text { text: "等同于 Windows 文件属性中的属性选项。"; color: Palette.muted; font-size: 11px; }
+                                            }
+                                            VerticalLayout {
+                                                spacing: 3px;
+                                                ToggleRow {
+                                                    title: "只读";
+                                                    description: "阻止程序直接覆盖文件内容";
+                                                    checked <=> root.attr-readonly;
+                                                    enabled: !root.busy;
+                                                    toggled(value) => { root.attribute-changed(); }
+                                                }
+                                                ToggleRow {
+                                                    title: "隐藏";
+                                                    description: "在默认文件浏览视图中隐藏";
+                                                    checked <=> root.attr-hidden;
+                                                    enabled: !root.busy;
+                                                    toggled(value) => { root.attribute-changed(); }
+                                                }
+                                                ToggleRow {
+                                                    title: "存档";
+                                                    description: "标记文件需要备份或归档";
+                                                    checked <=> root.attr-archive;
+                                                    enabled: !root.busy;
+                                                    toggled(value) => { root.attribute-changed(); }
+                                                }
+                                            }
+                                        }
+
+                                    }
+                                }
+                            }
+
+                            if root.has-file : Rectangle {
+                                height: 66px;
+                                background: Palette.window;
+
+                                Rectangle {
+                                    y: 0px;
+                                    width: 100%;
+                                    height: 1px;
+                                    background: Palette.border;
+                                }
+
+                                HorizontalLayout {
+                                    cross-axis-alignment: center;
+                                    padding-left: 28px;
+                                    padding-right: 22px;
+                                    spacing: 8px;
+
+                                    HorizontalLayout {
+                                        cross-axis-alignment: center;
+                                        horizontal-stretch: 0;
+                                        spacing: 8px;
+                                        alignment: center;
+                                        Rectangle {
+                                            width: 22px;
+                                            height: 22px;
+                                            border-radius: 6px;
+                                            background: Palette.surface-muted;
+                                            AppIcon {
+                                                source: @image-url("assets/icons/lock.svg");
+                                                icon-size: 12px;
+                                                tint: Palette.muted;
+                                                x: 5px;
+                                                y: 5px;
+                                            }
+                                        }
+                                        Text {
+                                            text: "仅修改元数据，不触碰正文内容";
+                                            color: Palette.faint;
+                                            font-size: 10px;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+
+                                    Rectangle { horizontal-stretch: 1; }
+
+                                    Text {
+                                        text: root.last-saved;
+                                        color: Palette.faint;
+                                        font-size: 9.5px;
+                                        vertical-alignment: center;
+                                    }
+                                    AppButton {
+                                        text: "放弃更改";
+                                        icon: @image-url("assets/icons/undo.svg");
+                                        show-icon: true;
+                                        enabled: root.has-file && root.dirty && !root.busy;
+                                        clicked => { root.reset-requested(); }
+                                    }
+                                    AppButton {
+                                        text: root.busy ? "正在处理…" : "保存修改";
+                                        icon: @image-url("assets/icons/save.svg");
+                                        show-icon: true;
+                                        primary: true;
+                                        enabled: root.has-file && root.dirty && !root.busy;
+                                        clicked => { root.save-requested(); }
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+                }
+            }
+        }
+    }
+    }
+
+    Toast {
+        width: 340px;
+        x: (root.width - self.width) / 2;
+        y: root.height - 66px;
+        text: root.toast-text;
+        shown: root.toast-visible;
+        error: root.toast-error;
+    }
+
+    Timer {
+        interval: 80ms;
+        running: !root.native-drop-init-done;
+        triggered => {
+            root.native-drop-init-done = true;
+            root.native-drop-init-requested();
+        }
+    }
+
+    Timer {
+        interval: 2800ms;
+        running: root.toast-visible;
+        triggered => { root.toast-visible = false; }
+    }
+}

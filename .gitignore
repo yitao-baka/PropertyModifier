@@ -1,0 +1,7 @@
+/target/
+/dist/
+/prototype/
+/preview/prototype.png
+/preview/view-*.png
+/scripts/__pycache__/
+*.pyc

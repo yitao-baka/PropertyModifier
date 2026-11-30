@@ -1,0 +1,62 @@
+export global Palette {
+    in-out property <bool> dark: false;
+
+    out property <color> page: dark ? #10151c : #f7f9fb;
+    out property <color> window: dark ? #171c24 : #ffffff;
+    out property <color> surface: dark ? #1c222b : #ffffff;
+    out property <color> surface-soft: dark ? #202731 : #f7f9fb;
+    out property <color> surface-muted: dark ? #252d38 : #f1f4f8;
+    out property <color> sidebar: dark ? #141920 : #fbfcfe;
+    out property <color> border: dark ? #2b3440 : #e2e7ef;
+    out property <color> border-strong: dark ? #3a4553 : #d4dbe6;
+    out property <color> window-border: dark ? #303946 : #d7dee8;
+    out property <color> divider: dark ? #28313c : #edf0f4;
+    out property <color> panel-border: dark ? #2c3642 : #e8ebf0;
+    out property <color> text: dark ? #edf1f7 : #182230;
+    out property <color> text-secondary: dark ? #c3cbd6 : #475467;
+    out property <color> muted: dark ? #9aa6b5 : #667085;
+    out property <color> faint: dark ? #727e8e : #98a2b3;
+    out property <color> primary: dark ? #4b8dff : #146ef5;
+    out property <color> primary-hover: dark ? #70a5ff : #0c5dd3;
+    out property <color> primary-soft: dark ? #1c2e4d : #edf4ff;
+    out property <color> on-primary: #ffffff;
+    out property <color> success: dark ? #56cf9f : #087a57;
+    out property <color> success-soft: dark ? #132a23 : #e8f7f1;
+    out property <color> success-border: dark ? #245b49 : #ccece0;
+    out property <color> warning: dark ? #f4ad5d : #9a4c06;
+    out property <color> warning-soft: dark ? #302315 : #fff5e8;
+    out property <color> warning-border: dark ? #5e4427 : #f3d9b7;
+    out property <color> danger: #d92d20;
+    out property <color> titlebar: dark ? #171c24 : #fbfcfe;
+    out property <color> control-hover: dark ? #252d38 : #edf0f4;
+    out property <color> focus-ring: dark ? #79aafb : #6ea3f8;
+    out property <color> nav-active-text: dark ? #8bb8ff : #0e61df;
+    out property <color> nav-active-count: dark ? #77a1de : #5f8fd9;
+    out property <color> input-hover-border: dark ? #566274 : #b8c4d5;
+    out property <color> drop-border: dark ? #405368 : #cdd6e2;
+    out property <color> drop-border-active: dark ? #70a4fb : #8eb8f6;
+    out property <color> delete-soft: dark ? #3a2022 : #fef3f2;
+    out property <color> toggle-border: dark ? #4a5664 : #c8d1dd;
+    out property <color> toggle-off: dark ? #2b3440 : #e9edf2;
+    out property <color> detail-value: dark ? #d9e1eb : #293444;
+    out property <color> info-border: dark ? #30517f : #cfe0ff;
+    out property <color> toast-background: dark ? #252e3a : #1d2939;
+    out property <color> on-toast: #f8fafc;
+    out property <color> status-ok: dark ? #39c995 : #12a675;
+    out property <color> status-warning: dark ? #f1a750 : #e58b25;
+    out property <color> selection: dark ? #3769b9 : #cfe0ff;
+    out property <color> shadow: dark ? #00000066 : #18223030;
+    out property <length> radius-small: 8px;
+    out property <length> radius-medium: 12px;
+    out property <int> font-weight-regular: 400;
+    out property <int> font-weight-medium: 500;
+    out property <int> font-weight-semibold: 600;
+    out property <int> font-weight-bold: 700;
+}
+
+export struct CustomPropertyRow {
+    name: string,
+    value: string,
+    kind: int,
+    kind-label: string,
+}
