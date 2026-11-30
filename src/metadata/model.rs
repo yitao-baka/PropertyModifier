@@ -241,6 +241,7 @@ pub enum FormatKind {
     Png,
     Tiff,
     Webp,
+    Matroska,
     Audio,
     Unknown,
 }
@@ -267,6 +268,7 @@ impl FormatKind {
             "png" => Self::Png,
             "tif" | "tiff" => Self::Tiff,
             "webp" => Self::Webp,
+            "mkv" | "mka" | "webm" => Self::Matroska,
             "mp3" | "flac" | "m4a" | "mp4" | "m4v" | "ogg" | "opus" | "wav" | "aiff" | "aif"
             | "aac" | "ape" | "wv" | "mpc" => Self::Audio,
             _ => Self::Unknown,
@@ -289,6 +291,7 @@ impl FormatKind {
             Self::Png => "PNG",
             Self::Tiff => "TIFF",
             Self::Webp => "WEBP",
+            Self::Matroska => "MKV",
             Self::Audio => "MEDIA",
             Self::Unknown => "FILE",
         }
@@ -310,6 +313,7 @@ impl FormatKind {
             Self::Png => "PNG 图像",
             Self::Tiff => "TIFF 图像",
             Self::Webp => "WebP 图像",
+            Self::Matroska => "Matroska 媒体",
             Self::Audio => "音频 / 视频",
             Self::Unknown => "其他文件",
         }
@@ -322,6 +326,7 @@ impl FormatKind {
             Self::Pdf => "PDF",
             Self::Odt | Self::Ods | Self::Odp => "ODF",
             Self::Jpeg | Self::Png | Self::Tiff | Self::Webp => "EXIF / XMP",
+            Self::Matroska => "Matroska tags",
             Self::Audio => "Media tags",
             Self::Unknown => "文件系统",
         }
@@ -338,6 +343,7 @@ impl FormatKind {
             Self::Png => "PNG",
             Self::Tiff => "T",
             Self::Webp => "W",
+            Self::Matroska => "M",
             Self::Audio => "♪",
             Self::Unknown => "?",
         }
@@ -355,6 +361,7 @@ impl FormatKind {
             Self::Jpeg | Self::Tiff | Self::Png | Self::Webp => {
                 ((89, 63, 168), (244, 240, 255), (216, 205, 246))
             }
+            Self::Matroska => ((38, 86, 115), (235, 247, 252), (184, 218, 232)),
             Self::Audio => ((99, 83, 132), (245, 242, 250), (223, 217, 236)),
             Self::Unknown => ((95, 107, 123), (242, 244, 247), (212, 219, 230)),
         }

@@ -8,6 +8,7 @@ mod atomic;
 mod audio_tags;
 mod filesystem;
 mod image_exif;
+mod matroska;
 mod model;
 mod odf;
 mod ole;
@@ -97,6 +98,9 @@ fn detect_format(path: &Path, initial: FormatKind, magic: &[u8]) -> FormatKind {
     if magic.starts_with(b"II*\0") || magic.starts_with(b"MM\0*") {
         return FormatKind::Tiff;
     }
+    if matroska::has_magic(magic) {
+        return FormatKind::Matroska;
+    }
     if magic.len() >= 12 && magic.starts_with(b"RIFF") && &magic[8..12] == b"WEBP" {
         return FormatKind::Webp;
     }
@@ -179,6 +183,7 @@ pub fn load_document(path: &Path) -> Result<LoadedDocument> {
         FormatKind::Jpeg | FormatKind::Png | FormatKind::Tiff | FormatKind::Webp => {
             image_exif::read(path, format)
         }
+        FormatKind::Matroska => matroska::read(path, format),
         FormatKind::Audio => audio_tags::read(path, format),
         FormatKind::Unknown => Ok(unsupported_result(format)),
     }
@@ -242,6 +247,7 @@ pub fn save_document(
             FormatKind::Jpeg | FormatKind::Png | FormatKind::Tiff | FormatKind::Webp => {
                 image_exif::save(work_path, output_path, fields)
             }
+            FormatKind::Matroska => matroska::save(work_path, output_path, fields),
             FormatKind::Audio => audio_tags::save(work_path, output_path, fields),
             FormatKind::Unknown => Err(anyhow::anyhow!("当前格式不支持元数据写入")),
         },

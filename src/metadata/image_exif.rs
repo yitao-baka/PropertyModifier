@@ -8,6 +8,18 @@ use super::atomic::SaveOutput;
 use super::model::{FieldSet, FieldSlot, FormatKind, FormatReadResult};
 use super::util::trim_exif_string;
 
+fn is_missing_exif_error(error: &std::io::Error) -> bool {
+    let message = error.to_string();
+    [
+        "No EXIF data found",
+        "No metadata found",
+        "No EXIF chunk according to VP8X flags",
+        "Expected first chunk of WebP file to be of type 'VP8X'",
+    ]
+    .iter()
+    .any(|needle| message.contains(needle))
+}
+
 fn tag_text(metadata: &Metadata, prototype: ExifTag) -> String {
     let endian = metadata.get_endian();
     metadata
@@ -55,7 +67,7 @@ fn display_to_exif_date(value: &str, label: &str) -> Result<Option<String>> {
 pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
     let metadata = match Metadata::new_from_path(path) {
         Ok(metadata) => metadata,
-        Err(error) if error.to_string().contains("No EXIF data found") => Metadata::new(),
+        Err(error) if is_missing_exif_error(&error) => Metadata::new(),
         Err(error) => {
             let mut fields = FieldSet::default();
             fields.disable(FieldSlot::Category, "类别");
@@ -166,7 +178,7 @@ fn set_or_remove_text(
 pub fn save(work_path: &Path, _output_path: &Path, fields: &FieldSet) -> Result<SaveOutput> {
     let mut metadata = match Metadata::new_from_path(work_path) {
         Ok(metadata) => metadata,
-        Err(error) if error.to_string().contains("No EXIF data found") => Metadata::new(),
+        Err(error) if is_missing_exif_error(&error) => Metadata::new(),
         Err(error) => return Err(error).context("无法读取待保存图片的 EXIF 信息"),
     };
 

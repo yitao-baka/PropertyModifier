@@ -22,6 +22,12 @@ fn set(fields: &mut FieldSet, slot: FieldSlot, value: &str) {
     fields.set_value(slot, value);
 }
 
+fn contains_bytes(haystack: &[u8], needle: &[u8]) -> bool {
+    haystack
+        .windows(needle.len())
+        .any(|window| window == needle)
+}
+
 #[test]
 fn loads_and_saves_ooxml_with_custom_properties() {
     let directory = tempdir().unwrap();
@@ -285,6 +291,271 @@ fn unknown_files_still_support_attribute_updates() {
         readonly: false,
         hidden: false,
         archive: true,
+    };
+    save_document(
+        &document,
+        &document.fields,
+        &document.custom,
+        attributes,
+        &path,
+        false,
+    )
+    .unwrap();
+}
+
+#[test]
+fn loads_and_saves_images_without_exif() {
+    for name in ["sample.png", "sample.webp"] {
+        let directory = tempdir().unwrap();
+        let path = copy_fixture(name, directory.path());
+        let mut document = load_document(&path).unwrap();
+        assert!(document.metadata_editable, "{name}: {:?}", document.warning);
+        assert!(document.warning.is_none(), "{name}: {:?}", document.warning);
+
+        set(&mut document.fields, FieldSlot::Title, "Image without EXIF");
+        let attributes = document.file_attributes();
+        save_document(
+            &document,
+            &document.fields,
+            &document.custom,
+            attributes,
+            &path,
+            true,
+        )
+        .unwrap();
+
+        let reloaded = load_document(&path).unwrap();
+        assert!(reloaded.metadata_editable, "{name}: {:?}", reloaded.warning);
+        assert_eq!(
+            reloaded.fields.value(FieldSlot::Title),
+            "Image without EXIF"
+        );
+    }
+}
+
+#[test]
+fn loads_matroska_variants() {
+    for (name, title, artist) in [
+        ("sample.mkv", "Matroska Fixture", "Fixture Artist"),
+        ("sample.webm", "WebM Fixture", "WebM Artist"),
+        ("sample.mka", "MKA Fixture", "MKA Artist"),
+    ] {
+        let document = load_document(&fixture(name)).unwrap();
+        assert_eq!(document.format, FormatKind::Matroska);
+        assert!(
+            document.metadata_editable,
+            "{name}: {:?}",
+            document.read_only_reason
+        );
+        assert_eq!(document.fields.value(FieldSlot::Title), title);
+        assert_eq!(document.fields.value(FieldSlot::Author), artist);
+    }
+}
+
+#[test]
+fn loads_and_saves_matroska_tags() {
+    let directory = tempdir().unwrap();
+    let path = copy_fixture("sample.mkv", directory.path());
+    let mut document = load_document(&path).unwrap();
+    assert!(
+        document.metadata_editable,
+        "{:?}",
+        document.read_only_reason
+    );
+    assert_eq!(document.fields.value(FieldSlot::Title), "Matroska Fixture");
+    assert_eq!(document.fields.value(FieldSlot::Subject), "Fixture Album");
+    assert_eq!(document.fields.value(FieldSlot::Author), "Fixture Artist");
+    assert_eq!(document.fields.value(FieldSlot::Category), "Fixture Genre");
+    assert_eq!(
+        document.fields.value(FieldSlot::Comments),
+        "Fixture Comment"
+    );
+    assert_eq!(document.fields.value(FieldSlot::Version), "3");
+    assert_eq!(document.fields.value(FieldSlot::Created), "2026");
+
+    set(&mut document.fields, FieldSlot::Title, "Updated MKV");
+    set(&mut document.fields, FieldSlot::Subject, "Updated Album");
+    set(&mut document.fields, FieldSlot::Author, "Updated Artist");
+    set(&mut document.fields, FieldSlot::Category, "Updated Genre");
+    set(&mut document.fields, FieldSlot::Keywords, "alpha, beta");
+    set(&mut document.fields, FieldSlot::Comments, "Updated Comment");
+    set(
+        &mut document.fields,
+        FieldSlot::Actor,
+        "Updated Album Artist",
+    );
+    set(&mut document.fields, FieldSlot::Version, "7");
+    set(&mut document.fields, FieldSlot::Created, "2026-11-30");
+    set(
+        &mut document.fields,
+        FieldSlot::Extended1,
+        "Updated Composer",
+    );
+    set(&mut document.fields, FieldSlot::Extended2, "2");
+    set(&mut document.fields, FieldSlot::Status, "Updated Lyricist");
+    set(&mut document.fields, FieldSlot::Language, "zh-CN");
+    set(
+        &mut document.fields,
+        FieldSlot::Extended3,
+        "Updated Publisher",
+    );
+    set(
+        &mut document.fields,
+        FieldSlot::Link,
+        "https://example.test/media",
+    );
+    let attributes = document.file_attributes();
+    let saved = save_document(
+        &document,
+        &document.fields,
+        &document.custom,
+        attributes,
+        &path,
+        true,
+    )
+    .unwrap();
+    assert!(
+        saved
+            .backup_path
+            .as_ref()
+            .is_some_and(|backup| backup.exists())
+    );
+
+    let reloaded = load_document(&path).unwrap();
+    assert!(
+        reloaded.metadata_editable,
+        "{:?}",
+        reloaded.read_only_reason
+    );
+    assert_eq!(reloaded.fields.value(FieldSlot::Title), "Updated MKV");
+    assert_eq!(reloaded.fields.value(FieldSlot::Subject), "Updated Album");
+    assert_eq!(reloaded.fields.value(FieldSlot::Author), "Updated Artist");
+    assert_eq!(reloaded.fields.value(FieldSlot::Category), "Updated Genre");
+    assert_eq!(reloaded.fields.value(FieldSlot::Keywords), "alpha, beta");
+    assert_eq!(
+        reloaded.fields.value(FieldSlot::Comments),
+        "Updated Comment"
+    );
+    assert_eq!(
+        reloaded.fields.value(FieldSlot::Actor),
+        "Updated Album Artist"
+    );
+    assert_eq!(reloaded.fields.value(FieldSlot::Version), "7");
+    assert_eq!(reloaded.fields.value(FieldSlot::Created), "2026-11-30");
+    assert_eq!(
+        reloaded.fields.value(FieldSlot::Extended1),
+        "Updated Composer"
+    );
+    assert_eq!(reloaded.fields.value(FieldSlot::Extended2), "2");
+    assert_eq!(reloaded.fields.value(FieldSlot::Status), "Updated Lyricist");
+    assert_eq!(reloaded.fields.value(FieldSlot::Language), "zh-CN");
+    assert_eq!(
+        reloaded.fields.value(FieldSlot::Extended3),
+        "Updated Publisher"
+    );
+    assert_eq!(
+        reloaded.fields.value(FieldSlot::Link),
+        "https://example.test/media"
+    );
+
+    let bytes = fs::read(&path).unwrap();
+    assert!(contains_bytes(&bytes, b"MY_CUSTOM_TAG"));
+    assert!(contains_bytes(&bytes, b"PreserveMe"));
+}
+
+#[test]
+fn falls_back_to_and_updates_first_media_track_tags() {
+    let directory = tempdir().unwrap();
+    let path = copy_fixture("sample-track-tags.mkv", directory.path());
+    let mut document = load_document(&path).unwrap();
+    assert!(
+        document.metadata_editable,
+        "{:?}",
+        document.read_only_reason
+    );
+    assert_eq!(document.fields.value(FieldSlot::Title), "Video Track Title");
+    assert_eq!(
+        document.fields.value(FieldSlot::Author),
+        "Video Track Artist"
+    );
+    assert_eq!(
+        document.fields.value(FieldSlot::Subject),
+        "Video Track Album"
+    );
+
+    set(
+        &mut document.fields,
+        FieldSlot::Title,
+        "Updated Track Title",
+    );
+    set(
+        &mut document.fields,
+        FieldSlot::Author,
+        "Updated Track Artist",
+    );
+    let attributes = document.file_attributes();
+    save_document(
+        &document,
+        &document.fields,
+        &document.custom,
+        attributes,
+        &path,
+        true,
+    )
+    .unwrap();
+
+    let reloaded = load_document(&path).unwrap();
+    assert_eq!(
+        reloaded.fields.value(FieldSlot::Title),
+        "Updated Track Title"
+    );
+    assert_eq!(
+        reloaded.fields.value(FieldSlot::Author),
+        "Updated Track Artist"
+    );
+}
+
+#[test]
+fn matroska_empty_title_overrides_segment_info_fallback() {
+    let directory = tempdir().unwrap();
+    let path = copy_fixture("sample.mkv", directory.path());
+    let mut document = load_document(&path).unwrap();
+    assert_eq!(document.fields.value(FieldSlot::Title), "Matroska Fixture");
+    set(&mut document.fields, FieldSlot::Title, "");
+    let attributes = document.file_attributes();
+    save_document(
+        &document,
+        &document.fields,
+        &document.custom,
+        attributes,
+        &path,
+        true,
+    )
+    .unwrap();
+
+    let reloaded = load_document(&path).unwrap();
+    assert_eq!(reloaded.fields.value(FieldSlot::Title), "");
+}
+
+#[test]
+fn matroska_unknown_segment_size_is_read_only() {
+    let directory = tempdir().unwrap();
+    let path = copy_fixture("sample-unknown-size.mkv", directory.path());
+    let document = load_document(&path).unwrap();
+    assert_eq!(document.format, FormatKind::Matroska);
+    assert!(!document.metadata_editable);
+    assert!(
+        document
+            .read_only_reason
+            .as_deref()
+            .is_some_and(|reason| reason.contains("未知尺寸"))
+    );
+    assert_eq!(document.fields.value(FieldSlot::Title), "Matroska Fixture");
+
+    let attributes = FileAttributes {
+        readonly: false,
+        hidden: false,
+        archive: false,
     };
     save_document(
         &document,

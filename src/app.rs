@@ -297,8 +297,8 @@ impl AppController {
 const SUPPORTED_EXTENSIONS: &[&str] = &[
     "docx", "docm", "dotx", "dotm", "doc", "xlsx", "xlsm", "xltx", "xltm", "xls", "pptx", "pptm",
     "potx", "potm", "ppsx", "ppsm", "ppt", "pdf", "odt", "ods", "odp", "jpg", "jpeg", "png", "tif",
-    "tiff", "webp", "mp3", "flac", "m4a", "mp4", "m4v", "ogg", "opus", "wav", "aiff", "aac", "ape",
-    "wv", "mpc",
+    "tiff", "webp", "mkv", "mka", "webm", "mp3", "flac", "m4a", "mp4", "m4v", "ogg", "opus", "wav",
+    "aiff", "aac", "ape", "wv", "mpc",
 ];
 
 fn choose_open_file() -> Option<PathBuf> {
