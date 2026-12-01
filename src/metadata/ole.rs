@@ -420,6 +420,7 @@ pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
         Ok(compound) => compound,
         Err(error) => {
             return Ok(FormatReadResult {
+                write_notice: None,
                 fields: FieldSet::default(),
                 custom: Vec::new(),
                 custom_enabled: false,
@@ -438,6 +439,7 @@ pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
             fields.disable(slot, slot.default_label());
         }
         return Ok(FormatReadResult {
+            write_notice: None,
             fields,
             custom: Vec::new(),
             custom_enabled: false,
@@ -495,6 +497,7 @@ pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
 
     let editable = has_summary;
     Ok(FormatReadResult {
+        write_notice: None,
         fields,
         custom: Vec::new(),
         custom_enabled: false,

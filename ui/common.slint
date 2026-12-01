@@ -163,69 +163,130 @@ export component StringField inherits VerticalLayout {
 
     spacing: 6px;
     min-width: 0;
+    height: (root.multiline ? max(76px, root.input-height) : root.input-height)
+        + 24px + (root.hint != "" ? 16px : 0px);
 
-    Text {
-        text: root.label;
-        color: Palette.text-secondary;
-        font-size: 12px;
-        font-weight: Palette.font-weight-semibold;
-        vertical-alignment: center;
+    HorizontalLayout {
+        height: 18px;
+        spacing: 6px;
+        Text {
+            text: root.label;
+            color: Palette.text-secondary;
+            font-size: 12px;
+            font-weight: Palette.font-weight-semibold;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        if root.enabled && root.read-only : Rectangle {
+            height: 18px;
+            border-radius: 5px;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.surface-muted;
+            HorizontalLayout {
+                alignment: center;
+                padding-left: 5px;
+                padding-right: 6px;
+                spacing: 3px;
+                AppIcon {
+                    source: @image-url("assets/icons/lock.svg");
+                    icon-size: 9px;
+                    tint: Palette.muted;
+                }
+                Text {
+                    text: "只读";
+                    color: Palette.muted;
+                    font-size: 9px;
+                    font-weight: Palette.font-weight-semibold;
+                    vertical-alignment: center;
+                }
+            }
+        }
     }
 
-    input-box := Rectangle {
-        height: root.multiline ? max(76px, root.input-height) : root.input-height;
-        border-radius: 7px;
-        border-width: 1px;
-        border-color: input.has-focus && root.enabled ? Palette.focus-ring
-            : !root.enabled ? Palette.border
-            : Palette.border-strong;
-        background: !root.enabled ? Palette.surface-soft
-            : root.read-only ? Palette.surface-soft
-            : Palette.surface;
-        clip: true;
+    if root.enabled : Rectangle {
+        input-box := Rectangle {
+            height: root.multiline ? max(76px, root.input-height) : root.input-height;
+            border-radius: 7px;
+            border-width: 1px;
+            border-color: input.has-focus ? Palette.focus-ring
+                : root.read-only ? Palette.border
+                : Palette.border-strong;
+            background: Palette.surface;
+            clip: true;
 
-        editor-viewport := Flickable {
-            x: 11px;
-            y: root.multiline ? 8px : 0px;
-            width: parent.width - 22px;
-            height: root.multiline ? parent.height - 16px : parent.height;
-            interactive: false;
-            mouse-drag-pan-enabled: false;
-            content-width: root.multiline ? self.width : max(self.width, input.preferred-width);
-            content-height: root.multiline ? max(self.height, input.preferred-height) : self.height;
+            editor-viewport := Flickable {
+                x: 11px;
+                y: root.multiline ? 8px : 0px;
+                width: parent.width - 22px;
+                height: root.multiline ? parent.height - 16px : parent.height;
+                interactive: false;
+                mouse-drag-pan-enabled: false;
+                content-width: root.multiline ? self.width : max(self.width, input.preferred-width);
+                content-height: root.multiline ? max(self.height, input.preferred-height) : self.height;
 
-            input := TextInput {
-                x: 0px;
-                y: 0px;
-                width: root.multiline ? editor-viewport.width : max(editor-viewport.width, self.preferred-width);
-                height: root.multiline ? max(editor-viewport.height, self.preferred-height) : editor-viewport.height;
-                text <=> root.value;
-                enabled: root.enabled;
-                read-only: root.read-only;
-                single-line: !root.multiline;
-                wrap: root.multiline ? word-wrap : no-wrap;
-                vertical-alignment: root.multiline ? top : center;
-                color: root.enabled ? Palette.text : Palette.muted;
-                selection-background-color: Palette.selection;
-                selection-foreground-color: Palette.on-primary;
-                font-size: 13px;
-                edited => {
-                    root.edited(root.value);
-                }
-                cursor-position-changed(cursor-position) => {
-                    if (cursor-position.x + editor-viewport.content-x < 0px) {
-                        editor-viewport.content-x = -cursor-position.x;
-                    } else if (cursor-position.x + editor-viewport.content-x > editor-viewport.width - self.text-cursor-width) {
-                        editor-viewport.content-x = editor-viewport.width - cursor-position.x - self.text-cursor-width;
+                input := TextInput {
+                    x: 0px;
+                    y: 0px;
+                    width: root.multiline ? editor-viewport.width : max(editor-viewport.width, self.preferred-width);
+                    height: root.multiline ? max(editor-viewport.height, self.preferred-height) : editor-viewport.height;
+                    text <=> root.value;
+                    enabled: true;
+                    read-only: root.read-only;
+                    single-line: !root.multiline;
+                    wrap: root.multiline ? word-wrap : no-wrap;
+                    vertical-alignment: root.multiline ? top : center;
+                    color: Palette.text;
+                    selection-background-color: Palette.selection;
+                    selection-foreground-color: Palette.on-primary;
+                    font-size: 13px;
+                    edited => {
+                        root.edited(root.value);
                     }
-                    if (root.multiline) {
-                        if (cursor-position.y + editor-viewport.content-y < 0px) {
-                            editor-viewport.content-y = -cursor-position.y;
-                        } else if (cursor-position.y + editor-viewport.content-y > editor-viewport.height - 20px) {
-                            editor-viewport.content-y = editor-viewport.height - cursor-position.y - 20px;
+                    cursor-position-changed(cursor-position) => {
+                        if (cursor-position.x + editor-viewport.content-x < 0px) {
+                            editor-viewport.content-x = -cursor-position.x;
+                        } else if (cursor-position.x + editor-viewport.content-x > editor-viewport.width - self.text-cursor-width) {
+                            editor-viewport.content-x = editor-viewport.width - cursor-position.x - self.text-cursor-width;
+                        }
+                        if (root.multiline) {
+                            if (cursor-position.y + editor-viewport.content-y < 0px) {
+                                editor-viewport.content-y = -cursor-position.y;
+                            } else if (cursor-position.y + editor-viewport.content-y > editor-viewport.height - 20px) {
+                                editor-viewport.content-y = editor-viewport.height - cursor-position.y - 20px;
+                            }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    if !root.enabled : Rectangle {
+        height: root.multiline ? max(76px, root.input-height) : root.input-height;
+        border-radius: 7px;
+        border-width: 1px;
+        border-color: Palette.border;
+        background: Palette.surface-muted;
+        clip: true;
+
+        HorizontalLayout {
+            cross-axis-alignment: center;
+            padding-left: 11px;
+            padding-right: 11px;
+            spacing: 7px;
+            AppIcon {
+                source: @image-url("assets/icons/info.svg");
+                icon-size: 13px;
+                tint: Palette.faint;
+            }
+            Text {
+                text: "当前格式不提供此字段";
+                color: Palette.muted;
+                font-size: 11px;
+                vertical-alignment: center;
+                wrap: word-wrap;
             }
         }
     }
@@ -373,14 +434,14 @@ export component ChoiceField inherits VerticalLayout {
     callback edited(value: string);
 
     spacing: 0px;
-    if root.select && !root.read-only : SelectField {
+    if root.enabled && root.select && !root.read-only : SelectField {
         label: root.label;
         value <=> root.value;
         options: root.options;
         enabled: root.enabled;
         edited(value) => { root.edited(value); }
     }
-    if !root.select || root.read-only : StringField {
+    if !root.enabled || !root.select || root.read-only : StringField {
         label: root.label;
         value <=> root.value;
         enabled: root.enabled;

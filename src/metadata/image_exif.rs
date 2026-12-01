@@ -5,8 +5,20 @@ use little_exif::exif_tag::ExifTag;
 use little_exif::metadata::Metadata;
 
 use super::atomic::SaveOutput;
-use super::model::{FieldSet, FieldSlot, FormatKind, FormatReadResult};
+use super::model::{FieldSet, FieldSlot, FormatKind, FormatReadResult, WriteNotice};
 use super::util::trim_exif_string;
+
+fn is_missing_exif_error(error: &std::io::Error) -> bool {
+    let message = error.to_string();
+    [
+        "No EXIF data found",
+        "No metadata found",
+        "No EXIF chunk according to VP8X flags",
+        "Expected first chunk of WebP file to be of type 'VP8X'",
+    ]
+    .iter()
+    .any(|needle| message.contains(needle))
+}
 
 fn tag_text(metadata: &Metadata, prototype: ExifTag) -> String {
     let endian = metadata.get_endian();
@@ -53,13 +65,20 @@ fn display_to_exif_date(value: &str, label: &str) -> Result<Option<String>> {
 }
 
 pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
-    let metadata = match Metadata::new_from_path(path) {
-        Ok(metadata) => metadata,
-        Err(error) if error.to_string().contains("No EXIF data found") => Metadata::new(),
+    let (metadata, write_notice) = match Metadata::new_from_path(path) {
+        Ok(metadata) => (metadata, None),
+        Err(error) if is_missing_exif_error(&error) => (
+            Metadata::new(),
+            Some(WriteNotice {
+                message: "此图片原本没有 EXIF 元数据。保存时会新增 EXIF 结构；WebP 等格式可能同时切换为扩展容器。像素数据不会重新编码，但兼容性可能发生变化。保存前会再次确认。".into(),
+                confirmation_required: true,
+            }),
+        ),
         Err(error) => {
             let mut fields = FieldSet::default();
             fields.disable(FieldSlot::Category, "类别");
             return Ok(FormatReadResult {
+                write_notice: None,
                 fields,
                 custom: Vec::new(),
                 custom_enabled: false,
@@ -141,6 +160,7 @@ pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
     fields.disable(FieldSlot::Link, "来源链接");
 
     Ok(FormatReadResult {
+        write_notice,
         fields,
         custom: Vec::new(),
         custom_enabled: false,
@@ -166,7 +186,7 @@ fn set_or_remove_text(
 pub fn save(work_path: &Path, _output_path: &Path, fields: &FieldSet) -> Result<SaveOutput> {
     let mut metadata = match Metadata::new_from_path(work_path) {
         Ok(metadata) => metadata,
-        Err(error) if error.to_string().contains("No EXIF data found") => Metadata::new(),
+        Err(error) if is_missing_exif_error(&error) => Metadata::new(),
         Err(error) => return Err(error).context("无法读取待保存图片的 EXIF 信息"),
     };
 

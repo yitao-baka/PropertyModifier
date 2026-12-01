@@ -155,6 +155,7 @@ pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
     let editable = read_only_reason.is_none();
 
     Ok(FormatReadResult {
+        write_notice: None,
         fields,
         custom,
         custom_enabled: editable,

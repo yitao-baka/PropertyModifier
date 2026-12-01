@@ -24,6 +24,7 @@ pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
             let mut fields = FieldSet::default();
             fields.disable(FieldSlot::Category, "流派");
             return Ok(FormatReadResult {
+                write_notice: None,
                 fields,
                 custom: Vec::new(),
                 custom_enabled: false,
@@ -103,6 +104,7 @@ pub fn read(path: &Path, _format: FormatKind) -> Result<FormatReadResult> {
     }
 
     Ok(FormatReadResult {
+        write_notice: None,
         fields,
         custom: Vec::new(),
         custom_enabled: false,

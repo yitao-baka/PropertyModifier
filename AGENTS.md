@@ -40,6 +40,6 @@ Regenerate fixtures only for format-contract changes and review binary diffs del
 
 ## Commit & Pull Request Guidelines
 
-There is no commit history yet. Prefer Conventional Commits, for example `fix(ui): keep caret visible in long fields`.
+Use Conventional Commits, for example `fix(ui): keep caret visible in long fields`.
 
 Pull requests should summarize the change, affected formats or UI areas, test results, and data-safety risks. Add before/after screenshots for visual changes and link related issues.

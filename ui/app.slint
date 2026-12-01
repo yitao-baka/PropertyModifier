@@ -170,8 +170,12 @@ export component AppWindow inherits Window {
         : root.active-group == 2 ? "CUSTOM PROPERTIES"
         : "FILE SYSTEM");
     property <string> current-view-description:
-        root.active-group == 0 ? "这些字段会写入文件的核心属性，并在支持该格式的查看器中显示。"
-        : root.active-group == 1 ? "记录组织、来源和格式特定的扩展信息。"
+        root.active-group == 0 ? (root.metadata-editable
+            ? "这些字段会写入文件的核心属性，并在支持该格式的查看器中显示。"
+            : "当前文件的内嵌元数据结构为只读；字段仍可查看和复制，但不会写入。")
+        : root.active-group == 1 ? (root.metadata-editable
+            ? "记录组织、来源和格式特定的扩展信息。"
+            : "当前文件的内嵌元数据结构为只读；扩展字段仍可查看和复制。")
         : root.active-group == 2 ? "按文件保存团队自己的业务字段，适合标记项目与密级。"
         : "查看文件系统信息，并可修改 Windows 文件属性。";
     in-out property <bool> native-drop-active: false;
@@ -587,7 +591,7 @@ export component AppWindow inherits Window {
                             }
 
                             Text {
-                                text: "支持 Office、PDF、图片、音频与文件属性";
+                                text: "支持 Office、PDF、图片、音视频与文件属性";
                                 color: Palette.faint;
                                 font-size: 9.5px;
                                 horizontal-alignment: left;
@@ -656,7 +660,7 @@ export component AppWindow inherits Window {
                                             clicked => { root.open-requested(); }
                                         }
                                         Text {
-                                            text: "Office 属性 · PDF Info / XMP · EXIF · 媒体标签 · 文件属性";
+                                            text: "Office 属性 · PDF Info / XMP · EXIF · Matroska · 媒体标签 · 文件属性";
                                             color: Palette.faint;
                                             font-size: 10px;
                                             horizontal-alignment: center;

@@ -5,3 +5,5 @@
 /preview/view-*.png
 /scripts/__pycache__/
 *.pyc
+/tests/fixtures/error1.png
+/tests/fixtures/error2.webp

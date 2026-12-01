@@ -86,5 +86,6 @@ for y in range(360):
     draw.line((0, y, 640, y), fill=(232 - y//8, 242 - y//12, 255 - y//20))
 img.save(out / 'sample.jpg', quality=90)
 img.save(out / 'sample.png')
+img.save(out / 'sample.webp', 'WEBP', quality=90)
 
 print('fixtures generated:', ', '.join(p.name for p in sorted(out.iterdir())))

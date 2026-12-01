@@ -11,6 +11,8 @@ fn main() {
             .set("ProductName", "PropertyModifier")
             .set("FileDescription", "PropertyModifier - 文件元数据修改器")
             .set("CompanyName", "PropertyModifier")
+            .set("FileVersion", "1.0.0.0")
+            .set("ProductVersion", "1.0.0.0")
             .set("OriginalFilename", "PropertyModifier.exe");
         resource
             .compile()
